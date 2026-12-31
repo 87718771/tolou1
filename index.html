@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>طلوع؛ سرزمین امید و آگاهی</title>
+<meta name="claude:search" content="سکوی آموزشی فارسی «طلوع» برای دانش‌آموزان: بازی تشخیص خبر درست با حالت دونفره و پازل تصویری ۹ تا ۳۶ قطعه. ظاهر آسمان سحرگاهی آبی و طلایی.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#dff1ff;--card:#fff;--ink:#12204a;--gold:#ffc542;--teal:#0f9f9a;--violet:#6b4bd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:#0c1540;--card:#19245c;--ink:#f4f6ff;color-scheme:dark}}
+:root[data-theme=dark]{--sky:#0c1540;--card:#19245c;--ink:#f4f6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.9 Vazirmatn,Tahoma,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}h1,h2{font-family:Lalezar,Tahoma;font-weight:400;line-height:1.5;margin:8px 0}h1{font-size:clamp(2rem,7vw,3.4rem)}
+.hero{text-align:center;color:#fff;border-radius:28px;padding:28px 16px 80px;background:linear-gradient(#111c55,#4b3aa8 55%,#ff9f68);position:relative;overflow:hidden}
+.sun{position:absolute;bottom:-70px;left:calc(50% - 70px);width:140px;height:140px;border-radius:50%;background:var(--gold);box-shadow:0 0 70px 30px #ffd66b99;animation:rise 2.5s ease-out}
+@keyframes rise{from{transform:translateY(80px)}}@media(prefers-reduced-motion:reduce){.sun{animation:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+button,label.btn{font:700 1rem Vazirmatn,Tahoma;border:0;border-radius:16px;padding:12px 18px;cursor:pointer;background:var(--card);color:var(--ink);border-bottom:4px solid var(--teal)}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default;border-bottom-color:#888}
+button.go{background:var(--gold);color:#12204a;border-color:#c8860a}button.on{outline:3px solid var(--violet)}
+.tile{min-height:100px}.tile small{display:block;font-weight:400}
+.box{background:var(--card);border-radius:22px;padding:20px;margin-top:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,textarea{font:inherit;padding:6px 10px;border-radius:10px;max-width:100%}textarea{width:100%}.op i{pointer-events:none}
+#pz{display:grid;width:min(100%,480px);aspect-ratio:1;margin:12px auto;gap:2px;direction:ltr;touch-action:none}
+#pz div{background-repeat:no-repeat;cursor:grab;border-radius:4px}#pz div.sel{outline:4px solid var(--gold);outline-offset:-4px}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head><body><main id="app"></main>
+<script>
+const app=document.getElementById('app'),fa=n=>Number(n).toLocaleString('fa-IR');
+let ac,timer;
+function beep(ok){try{ac=ac||new AudioContext();(ok?[523,784]:[220,165]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.12)})}catch(e){}}
+const load=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function show(h){clearInterval(timer);app.innerHTML=h;scrollTo(0,0)}
+const back='<button onclick="home()">بازگشت به سرزمین</button>';
+function home(){
+const soon=[];
+show(`<section class="hero"><h1>به سرزمین امید و آگاهی خوش آمدید</h1><p>با امید حرکت کن، با دانایی انتخاب کن، آینده را بساز.</p><p>مدارس سما سروستان</p><div class="sun"></div></section>
+<div class="grid"><button class="tile go" onclick="room()">اتاق بازی دونفره<small>روی یک دستگاه</small></button><button class="tile go" onclick="workshop()">کارگاه تولید محتوا<small>نقاشی، پوستر، کمیک</small></button><button class="tile go" onclick="gallery()">نمایشگاه آثار<small>کارهای دانش‌آموزان</small></button><button class="tile go" onclick="lands()">مأموریت‌های مهدوی<small>شش سرزمین</small></button><button class="tile go" onclick="lab()">آزمایشگاه سواد رسانه‌ای<small>هشت آزمایش</small></button><button class="tile go" onclick="codeIntro()">مأموریت رمزگشایی<small>پنج قفل</small></button><button class="tile go" onclick="runIntro()">مسیر طلایی<small>دوی هیجان‌انگیز</small></button><button class="tile go" onclick="saveIntro()">نجات دانش<small>هزارتو</small></button><button class="tile go" onclick="cityIntro()">شهر امید<small>ماجراجویی در شهر</small></button><button class="tile go" onclick="towerIntro()">برج دانایی<small>شش طبقه چالش</small></button><button class="tile go" onclick="studio()">استودیوی روزنامه‌دیواری<small>طراحی و خروجی</small></button><button class="tile go" onclick="contest()">مسابقات و رقابت‌ها<small>فردی و گروهی</small></button><button class="tile go" onclick="intro()">بازی‌خانه: شکار حقیقت<small>یک یا دو بازیکن</small></button><button class="tile go" onclick="puzzles()">شهر پازل‌ها<small>تصویر و کلمه</small></button><button class="tile go" onclick="teacher()">پنل معلم<small>مسابقه و امتیازها</small></button>${soon.map(n=>`<button class="tile" disabled>${n}<small>در حال ساخت</small></button>`).join('')}</div>`)}
+// [متن، درست/معتبر؟، توضیح] — همه‌ی سناریوها فرضی‌اند
+const Q=[
+['پیامی می‌گوید: «فوری! تا یک ساعت دیگر برای همه بفرست» و منبعی ندارد.',false,'عجله دادن و نبود منبع دو نشانه‌ی هشدارند.'],
+['مدرسه‌ی فرضی «امید» ساعت اردو را در تابلوی رسمی خود اعلام کرده است.',true,'اعلام از مرجع رسمیِ همان موضوع قابل اعتماد است.'],
+['عکسی که سایه‌هایش در چند جهت مختلف‌اند، «سند قطعی» معرفی شده است.',false,'ناهماهنگی سایه‌ها می‌تواند نشانه‌ی دستکاری باشد؛ اصل عکس را جست‌وجو کن.'],
+['دانش‌آموزی پیش از بازنشر خبر، آن را در دو منبع مستقل و شناخته‌شده بررسی می‌کند.',true,'مقایسه‌ی منابع مستقل کار درستی است.'],
+['سایتی ناشناس برای دادن جایزه، رمز حسابت را می‌خواهد.',false,'رمز عبور را به هیچ‌کس نده؛ این شیوه‌ی سرقت حساب است.'],
+['نویسنده‌ای نام منبع و تاریخ مطلبش را روشن نوشته تا بتوان بررسی‌اش کرد.',true,'شفافیت منبع امکان راستی‌آزمایی می‌دهد. البته باز هم بررسی کن.'],
+['«چون هزاران نفر پسندیده‌اند، حتماً درست است.»',false,'تعداد پسند، دلیل درستی نیست.'],
+['پیش از انتشار عکس دوستت از او اجازه می‌گیری.',true,'احترام به حریم خصوصی، رفتار مسئولانه است.']];
+let G;
+function intro(){show(`${back}<div class="box"><h2>شکار حقیقت</h2><p>هر موقعیت را بخوان و تصمیم بگیر: قابل اعتماد و درست است یا نه؟ هر پاسخ درست ۱۰ امتیاز دارد و سرعت بالا تا ۵ امتیاز اضافه. در حالت دونفره، بازیکنان نوبتی پاسخ می‌دهند.</p><p>بهترین امتیاز این دستگاه: ${fa(load('best'))}</p><div class="row"><button class="go" onclick="start(1)">شروع تک‌نفره</button><button class="go" onclick="start(2)">شروع دونفره</button></div></div>`)}
+function start(n){G={i:0,p:n,s:[0,0],q:[...Q].sort(()=>Math.random()-.5)};ask()}
+const names=['ستاره 🌟','مهتاب 🌙'];
+const board=()=>G.s.slice(0,G.p).map((s,i)=>`${G.p>1?names[i]:'امتیاز'}: ${fa(s)}`).join(' | ');
+function ask(){if(G.i>=G.q.length)return end();const t=G.i%G.p;
+show(`${back}<div class="box"><p>${board()}</p><p>موقعیت ${fa(G.i+1)} از ${fa(G.q.length)} ${G.p>1?' — نوبت '+names[t]:''} — زمان: <b id="t">${fa(20)}</b></p><h2>${G.q[G.i][0]}</h2><div class="row" id="a"><button class="go" onclick="ans(true)">✅ درست و مطمئن</button><button class="go" onclick="ans(false)">⚠️ نادرست یا مشکوک</button></div><div id="f" aria-live="polite"></div></div>`);
+G.left=20;G.done=false;timer=setInterval(()=>{document.getElementById('t').textContent=fa(--G.left);if(G.left<=0)ans(null)},1000)}
+function ans(v){if(G.done)return;G.done=true;clearInterval(timer);const q=G.q[G.i],ok=v===q[1];if(ok)G.s[G.i%G.p]+=10+Math.ceil(G.left/4);beep(ok);
+document.getElementById('a').remove();document.getElementById('f').innerHTML=`<h2>${ok?'آفرین! 🎉':v===null?'زمان تمام شد':'این بار نه'}</h2><p>${q[2]}</p><button class="go" onclick="G.i++;ask()">ادامه</button>`}
+function end(){const m=Math.max(...G.s);if(m>load('best'))save('best',m);
+show(`<div class="box">${award('truth'+tLv,rate(Math.max(...G.s)/(G.q.length/G.p),12,8))}<h2>پایان مأموریت 🌅</h2><p>${board()}</p><p>${G.p>1?(G.s[0]==G.s[1]?'مساوی شدید!':'برنده: '+names[G.s[0]>G.s[1]?0:1]):'پیش از باور و بازنشر، منبع را بررسی کن.'}</p><div class="row"><button class="go" onclick="start(G.p)">دوباره</button>${back}</div></div>`)}
+let img,P;
+function art(){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,'#111c55');g.addColorStop(.5,'#6b4bd6');g.addColorStop(1,'#ffb066');x.fillStyle=g;x.fillRect(0,0,600,600);
+x.fillStyle='#fff';for(let i=0;i<60;i++)x.fillRect(i*97%600,i*53%280,3,3);
+x.fillStyle='#ffc542';x.beginPath();x.arc(300,420,110,0,7);x.fill();
+[['#0f9f9a',470,120],['#12204a',540,480]].forEach(([col,y,cx])=>{x.fillStyle=col;x.beginPath();x.moveTo(0,600);x.lineTo(0,y);x.quadraticCurveTo(cx,y-110,600,y+20);x.lineTo(600,600);x.fill()});
+x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';x.font='64px Lalezar,Tahoma';x.fillText('با امید حرکت کن',300,140);return c.toDataURL()}
+function puzzle(n){img=img||art();const a=[...Array(n*n).keys()];do{a.sort(()=>Math.random()-.5)}while(a.every((v,i)=>v==i));
+P={n,a,sel:null,moves:0,sec:0,done:false};
+show(`${back}<div class="box"><h2>پازل تصویری</h2><p>دو قطعه را به‌ترتیب لمس کن یا یکی را روی دیگری بکش.</p><div class="row">${[3,4,5,6].map(k=>`<button class="${k==n?'on':''}" onclick="puzzle(${k})">${fa(k*k)} قطعه</button>`).join('')}<label class="btn">تصویر دلخواه<input type="file" accept="image/*" hidden onchange="pick(this.files[0])"></label></div><div id="pz"></div><p id="st" aria-live="polite"></p></div>`);
+draw();timer=setInterval(()=>{P.sec++;stat()},1000)}
+function stat(){document.getElementById('st').textContent=(P.done?'کامل شد! 🌅 ':'')+`حرکت: ${fa(P.moves)} — زمان: ${fa(P.sec)} ثانیه`}
+function draw(){const el=document.getElementById('pz'),n=P.n;el.style.gridTemplateColumns=`repeat(${n},1fr)`;el.style.gridTemplateRows=`repeat(${n},1fr)`;el.innerHTML='';
+P.a.forEach((v,i)=>{const d=document.createElement('div');d.dataset.i=i;if(P.sel===i)d.className='sel';d.style.cssText=`background-image:url(${img});background-size:${n*100}%;background-position:${v%n*100/(n-1)}% ${Math.floor(v/n)*100/(n-1)}%`;
+d.onpointerdown=e=>{e.preventDefault();d.releasePointerCapture(e.pointerId);P.from=i};
+d.onpointerup=()=>{if(P.done)return;if(P.from!==i&&P.from!=null)swap(P.from,i);else if(P.sel===null){P.sel=i;draw()}else if(P.sel===i){P.sel=null;draw()}else swap(P.sel,i);P.from=null};el.append(d)});stat()}
+function swap(i,j){const a=P.a;[a[i],a[j]]=[a[j],a[i]];P.sel=null;P.moves++;if(a.every((v,k)=>v==k)){P.done=true;beep(true);draw();clearInterval(timer)}else draw()}
+function pick(f){if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=600;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,600,600);img=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(i.src);puzzle(P.n)};i.src=URL.createObjectURL(f)}
+// ===== مسابقات: [سطح، پرسش، پاسخ درست، سه گزینه‌ی دیگر، توضیح] =====
+const B={
+mahdi:['مهدویت',[
+[1,'امام مهدی (عج) چندمین امام شیعیان است؟','دوازدهم','دهم','یازدهم','نهم','شیعیان دوازده‌امامی ایشان را امام دوازدهم می‌دانند.'],
+[1,'نام پدر بزرگوار امام مهدی (عج) چیست؟','امام حسن عسکری (ع)','امام هادی (ع)','امام جواد (ع)','امام رضا (ع)','ایشان فرزند امام یازدهم‌اند.'],
+[1,'ولادت امام مهدی (عج) در کدام روز گرامی داشته می‌شود؟','نیمه‌ی شعبان','نیمه‌ی رمضان','سیزدهم رجب','سوم شعبان','پانزدهم شعبان جشن ولادت ایشان است.'],
+[2,'زادگاه امام مهدی (عج) کدام شهر است؟','سامرا','کوفه','مدینه','کاظمین','بنا بر منابع شیعه، ایشان در سامرا به دنیا آمدند.'],
+[2,'غیبت صغری از چه سالی (قمری) آغاز شد؟','۲۶۰','۲۵۰','۳۲۹','۳۰۰','با شهادت امام عسکری (ع) در سال ۲۶۰ آغاز شد.'],
+[3,'نخستین نایب خاص در غیبت صغری که بود؟','عثمان بن سعید','محمد بن عثمان','حسین بن روح','علی بن محمد سمری','نواب چهارگانه به ترتیب از عثمان بن سعید آغاز می‌شوند.'],
+[3,'غیبت کبری از چه سالی (قمری) آغاز شد؟','۳۲۹','۲۶۰','۳۰۵','۳۵۰','با درگذشت چهارمین نایب در سال ۳۲۹ آغاز شد.']]],
+news:['خبر صحیح',[
+[1,'کدام کار پیش از بازنشر خبر درست‌تر است؟','بررسی منبع','شمردن پسندها','فرستادن فوری','خواندن فقط تیتر','منبع معتبر پایه‌ی اعتماد است.'],
+[1,'کدام پیام مشکوک‌تر است؟','«فوری برای همه بفرست!»','خبر با نام منبع','اطلاعیه‌ی رسمی مدرسه','مطلب تاریخ‌دار','فشار برای بازنشر نشانه‌ی هشدار است.'],
+[2,'برای یافتن سابقه‌ی یک عکس چه می‌کنی؟','جست‌وجوی تصویری','بزرگ‌کردن عکس','پرسیدن از یک غریبه','نگاه به تعداد بازدید','جست‌وجوی تصویر می‌تواند انتشارهای قدیمی‌تر را نشان دهد.'],
+[3,'سه کانال یک خبر را از یک پیام ناشناس نقل کرده‌اند. این یعنی:','هنوز یک منبع نامعتبر داریم','خبر سه بار تأیید شده','خبر حتماً درست است','خبر رسمی است','تکرار یک منبع، تأیید مستقل نیست.']]],
+riddle:['معما',[
+[1,'آن چیست که هرچه بیشتر ببخشی، کم نمی‌شود و شاگردت هم دارا می‌شود؟','دانش','پول','نان','مداد','دانش با آموختن به دیگران کم نمی‌شود.'],
+[1,'عدد بعدی: ۲، ۴، ۶، ۸، ؟','۱۰','۹','۱۲','۱۶','هر بار دو تا اضافه می‌شود.'],
+[2,'عدد بعدی: ۱، ۱، ۲، ۳، ۵، ؟','۸','۷','۶','۱۰','هر عدد جمع دو عدد پیشین است.'],
+[2,'اگر دیروزِ فردا شنبه باشد، امروز چه روزی است؟','شنبه','جمعه','یکشنبه','دوشنبه','دیروزِ فردا همان امروز است.'],
+[3,'عدد بعدی: ۲، ۶، ۱۲، ۲۰، ؟','۳۰','۲۸','۳۲','۲۴','فاصله‌ها ۴، ۶، ۸ و سپس ۱۰ است.']]],
+words:['کلمات و مفاهیم',[
+[1,'«کمک به دیگران برای رسیدن به هدف مشترک» یعنی:','همکاری','رقابت','انزوا','شتاب','همکاری راه ساختن جامعه‌ی بهتر است.'],
+[1,'«دادن حق هر کس به او» یعنی:','عدالت','سخاوت','شجاعت','صبر','عدالت یعنی رعایت حق.'],
+[2,'«انتظار سازنده» به کدام نزدیک‌تر است؟','تلاش برای اصلاح خود و جامعه','دست روی دست گذاشتن','ناامیدی از آینده','بی‌تفاوتی','انتظار سازنده با مسئولیت‌پذیری همراه است.'],
+[3,'«سنجیدن دلیل پیش از پذیرفتن سخن» یعنی:','تفکر انتقادی','بدبینی','لجبازی','تقلید','تفکر انتقادی یعنی ارزیابی دلیل‌ها.']]],
+pic:['تکمیل تصویر',[]],speed:['سرعت و دقت (ترکیبی)',[]]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const own=()=>{try{return JSON.parse(localStorage.getItem('ownQ'))||[]}catch(e){return []}};
+let S={t:'speed',m:1,d:1,n:5},C;
+function contest(){const pill=(k,v,l)=>`<button class="${S[k]===v?'on':''}" onclick="keep();S.${k}=${typeof v=='string'?`'${v}'`:v};contest()">${l}</button>`;
+const nm=[...Array(S.m)].map((_,i)=>`<input class="nm" value="${esc((S.names||[])[i]||(S.m==1?'شرکت‌کننده':S.m==2?'بازیکن '+fa(i+1):'گروه '+fa(i+1)))}" aria-label="نام">`).join('');
+show(`${back}<div class="box"><h2>مسابقات و رقابت‌ها</h2>
+<p>نوع مسابقه</p><div class="row">${Object.entries(B).map(([k,v])=>pill('t',k,v[0])).join('')}${own().length?pill('t','own','پرسش‌های معلم'):''}</div>
+<p>شرکت‌کنندگان (نوبتی)</p><div class="row">${pill('m',1,'تک‌نفره')}${pill('m',2,'دونفره')}${pill('m',3,'سه گروه')}${pill('m',4,'چهار گروه')}</div><div class="row">${nm}</div>
+<p>سطح دشواری</p><div class="row">${pill('d',1,'آسان')}${pill('d',2,'متوسط')}${pill('d',3,'دشوار')}</div>
+<p>تعداد پرسش هر شرکت‌کننده (تا سقف موجودی)</p><div class="row">${pill('n',3,fa(3))}${pill('n',5,fa(5))}${pill('n',10,fa(10))}</div>
+<p><button class="go" onclick="keep();go()">شروع مسابقه</button></p>
+<details><summary>ساخت مسابقه توسط معلم</summary><p>هر خط یک پرسش: پرسش | پاسخ درست | گزینه | گزینه | گزینه | توضیح</p><textarea id="tx" rows="6">${esc(own().map(q=>q.slice(1).join(' | ')).join('\n'))}</textarea><p><button onclick="keep();saveQ()">ذخیره‌ی پرسش‌ها</button> <span id="msg"></span></p></details></div>`)}
+function keep(){S.names=[...document.querySelectorAll('.nm')].map(e=>e.value)}
+function saveQ(){const L=document.getElementById('tx').value.split('\n').filter(l=>l.trim()),ok=L.map(l=>l.split('|').map(s=>s.trim())).filter(p=>p.length==6&&p.slice(0,5).every(Boolean));
+if(ok.length<L.length){document.getElementById('msg').textContent='هر خط باید دقیقاً ۶ بخش داشته باشد.';return}
+try{localStorage.setItem('ownQ',JSON.stringify(ok.map(p=>[1,...p])))}catch(e){document.getElementById('msg').textContent='ذخیره در این دستگاه ممکن نشد.';return}
+if(!ok.length&&S.t=='own')S.t='speed';contest()}
+function picQ(){const n=S.d+2,p=art(),cell=v=>`<i style="display:block;width:70px;height:70px;background:url(${p}) ${v%n*100/(n-1)}% ${Math.floor(v/n)*100/(n-1)}%/${n*100}%"></i>`;
+return mix([...Array(n*n).keys()]).map(m=>{const others=mix([...Array(n*n).keys()].filter(v=>Math.floor(v/n)!=Math.floor(m/n))).slice(0,3);
+const view=`<div style="display:grid;direction:ltr;grid-template-columns:repeat(${n},70px);gap:1px;justify-content:center">${[...Array(n*n).keys()].map(v=>v==m?'<b style="border:3px dashed var(--gold);text-align:center;font-size:2rem">؟</b>':cell(v)).join('')}</div>`;
+return [S.d,'کدام قطعه جای خالی را پر می‌کند؟'+view,cell(m),...others.map(cell),'به رنگ‌ها و ادامه‌ی خط‌های اطراف دقت کن.']})}
+function go(){let pool;if(S.t=='pic')pool=picQ();else if(S.t=='own')pool=mix(own()).map(q=>[q[0],...q.slice(1).map(esc)]);
+else{const all=S.t=='speed'?['mahdi','news','riddle','words'].flatMap(k=>B[k][1]):B[S.t][1];pool=mix(all.filter(q=>q[0]<=S.d)).sort((a,b)=>b[0]-a[0])}
+const per=Math.min(S.n,Math.floor(pool.length/S.m));if(!per){contest();alertBox('برای این تعداد شرکت‌کننده پرسش کافی نیست.');return}
+C={q:mix(pool.slice(0,per*S.m)),i:0,s:Array(S.m).fill(0),ok:Array(S.m).fill(0),names:S.names.map(x=>esc(x)),time:S.sec||[30,20,12][S.d-1]/(S.t=='speed'?2:1)*(S.t=='pic'?1.5:1)};cq()}
+function alertBox(t){app.insertAdjacentHTML('afterbegin',`<div class="box" role="alert">${t}</div>`)}
+const table=()=>C.names.map((n,i)=>`${n}: ${fa(C.s[i])}`).join(' | ');
+function cq(){if(C.i>=C.q.length)return finish();const q=C.q[C.i],opts=mix(q.slice(2,6));C.right=opts.indexOf(q[2]);C.left=Math.round(C.time);C.done=C.pause=false;
+show(`<div class="row">${back}<button onclick="C.pause=!C.pause;this.textContent=C.pause?'ادامه‌ی زمان':'توقف زمان'">توقف زمان</button><button onclick="reply(-1)">نمایش پاسخ</button><button onclick="finish()">پایان مسابقه</button></div><div class="box"><progress max="${C.q.length}" value="${C.i}" style="width:100%"></progress><p>${table()}</p><p>پرسش ${fa(C.i+1)} از ${fa(C.q.length)} — نوبت: <b>${C.names[C.i%C.names.length]}</b> — زمان: <b id="t">${fa(C.left)}</b></p><h2>${q[1]}</h2><div class="grid">${opts.map((o,i)=>`<button class="op" style="display:flex;justify-content:center" onclick="reply(${i})">${o}</button>`).join('')}</div><div id="f" aria-live="polite"></div></div>`);
+timer=setInterval(()=>{if(C.pause)return;document.getElementById('t').textContent=fa(--C.left);if(C.left<=0)reply(-1)},1000)}
+function reply(i){if(C.done||(C.pause&&i>=0))return;C.done=true;clearInterval(timer);const k=C.i%C.names.length,ok=i===C.right;if(ok){C.s[k]+=10+Math.ceil(10*C.left/C.time);C.ok[k]++}beep(ok);
+document.querySelectorAll('.op').forEach((b,j)=>{b.disabled=true;if(j==C.right||j==i){b.style.opacity=1;b.style.outline=`5px solid ${j==C.right?'#1fae5a':'#e0483e'}`}});
+document.getElementById('f').innerHTML=`<h2>${ok?'✅ آفرین!':i<0?'پاسخ درست مشخص شد':'❌ درست نبود'}</h2><p>${C.q[C.i][6]}</p><button class="go" onclick="C.i++;cq()">ادامه</button>`}
+function finish(){clearInterval(timer);if(!C.saved){C.saved=true;if(C.i)record()}const max=Math.max(...C.s),win=C.names.filter((_,i)=>C.s[i]==max);
+show(`<div class="box"><h2>🏆 پایان مسابقه</h2>${C.names.length>1&&max?`<h2>${win.length>1?'مساوی: ':'برنده: '}${win.join(' و ')}</h2>`:''}${C.names.map((n,i)=>`<p>${n}: ${fa(C.s[i])} امتیاز — ${fa(C.ok[i])} پاسخ درست</p>`).join('')}<div class="row"><button class="go" onclick="go()">دوباره</button><button onclick="contest()">تنظیم مسابقه‌ی جدید</button>${back}</div></div>`)}
+// ===== استودیوی روزنامه‌دیواری =====
+const TP=[['انتظار و امید','#eaf4ff','#1d3a8a','انتظار، یعنی حرکت'],['فرهنگ مهدویت','#eefaf3','#0b6b4f','در مسیر عدالت و مهربانی'],['نوجوان منتظر','#f3efff','#5b3bbd','من از امروز شروع می‌کنم'],['مقاومت در عصر دیجیتال','#101a45','#ffc542','آگاهانه، مسئولانه، استوار'],['سواد رسانه‌ای','#fff7e6','#a35b00','اول بررسی، بعد بازنشر'],['آینده روشن','#fff0e8','#b8431f','آینده را با هم می‌سازیم'],['علم و فناوری','#e8fbfb','#08706c','دانایی، راه پیشرفت'],['عدالت و مهربانی','#fff0f5','#9c2457','حق هر کس، سهم همه']];
+let W,sel,cv,cx,drag;const pics={},X=800,Y=1130;
+const T=(text,x,y,w,size,color,font='Vazirmatn',align='right')=>({t:'text',text,x,y,w,h:size*2,size,color,font,align});
+function template(i){const [n,bg,c,s]=TP[i];return{bg,els:[{t:'frame',x:20,y:20,w:760,h:1090,color:c},T(n,50,50,700,64,c,'Lalezar','center'),T(s,50,180,700,34,c,'Vazirmatn','center'),{t:'rect',x:50,y:270,w:700,h:6,color:c},T('سخن ما: اینجا متن خود را بنویسید. منبع مطالب را هم ذکر کنید.',410,310,340,28,c),T('آیا می‌دانید؟ …',50,310,320,28,c),{t:'star',x:340,y:900,w:120,h:120,color:c},T('مدارس سما سروستان',50,1045,700,26,c,'Vazirmatn','center')]}}
+function studio(){W=W||template(0);sel=null;
+const b=(f,l)=>`<button onclick="${f}">${l}</button>`;
+show(`${back}<div class="box"><h2>استودیوی روزنامه‌دیواری</h2><div class="row"><label>قالب <select id="tp" onchange="if(this.value){W=template(+this.value);sel=null;paint();sync()}"><option value="">انتخاب کنید (صفحه عوض می‌شود)</option>${TP.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')}</select></label><label>پس‌زمینه <input type="color" id="bg" oninput="W.bg=this.value;paint()"></label></div>
+<div class="row">${b("add('text',64,'Lalezar')",'تیتر')}${b("add('text',38)",'زیرتیتر')}${b("add('text',26)",'متن')}<label class="btn">تصویر<input type="file" accept="image/*" hidden onchange="addPic(this.files[0]);this.value=''"></label>${b("add('frame')",'قاب')}${b("add('rect')",'کادر')}${b("add('circle')",'دایره')}${b("add('star')",'ستاره')}${['🌅','🌟','🕊️','🌷','📚','💡','🤝','🛡️'].map(e=>b(`add('sticker',0,'${e}')`,e)).join('')}</div>
+<p>عنصر را روی صفحه بکشید. دایره‌ی طلایی اندازه را تغییر می‌دهد.</p><canvas id="cv" width="${X}" height="${Y}" style="width:min(100%,520px);display:block;margin:auto;touch-action:none;box-shadow:0 4px 20px #0005"></canvas>
+<div id="ed" class="box" hidden><textarea id="tx" rows="3" aria-label="متن" oninput="set('text',this.value)"></textarea><div class="row"><label>رنگ <input type="color" id="co" oninput="set('color',this.value)"></label><label>اندازه‌ی قلم <input type="range" id="sz" min="14" max="120" oninput="set('size',+this.value)"></label><select id="fo" onchange="set('font',this.value)" aria-label="فونت"><option>Vazirmatn</option><option>Lalezar</option><option>Tahoma</option></select>${b('turn()','چینش')}${b('dup()','تکثیر')}${b('order()','آوردن به جلو')}${b('del()','حذف')}</div></div>
+<div class="row"><input id="pn" placeholder="نام پروژه">${b('saveP()','ذخیره')}<select id="ls" onchange="openP(this.value)" aria-label="پروژه‌های ذخیره‌شده"></select>${b("out('png')",'خروجی PNG')}${b("out('pdf')",'خروجی PDF')}</div><div class="row"><input id="gn" placeholder="عنوان اثر"><button onclick="sel=null;paint();toGallery($('cv'))">افزودن به نمایشگاه</button></div><p id="sm" aria-live="polite"></p></div>`);
+cv=document.getElementById('cv');cx=cv.getContext('2d');
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*X/r.width,(e.clientY-r.top)*Y/r.height]};
+cv.onpointerdown=e=>{const[x,y]=pt(e);let mode='move';const u=sel&&unrot(sel,x,y);if(sel&&Math.hypot(u[0]-sel.x-sel.w,u[1]-sel.y-sel.h)<40)mode='size';else sel=[...W.els].reverse().find(o=>hit(o,x,y))||null;
+if(sel)drag={mode,dx:x-sel.x,dy:y-sel.y};cv.setPointerCapture(e.pointerId);paint();sync()};
+cv.onpointermove=e=>{if(!drag)return;const[x,y]=pt(e);if(drag.mode=='size'){const[ux,uy]=unrot(sel,x,y);sel.w=Math.max(40,ux-sel.x);if(sel.t!='text')sel.h=Math.max(sel.t=='rect'?4:40,uy-sel.y)}else{sel.x=Math.max(20-sel.w,Math.min(X-20,x-drag.dx));sel.y=Math.max(0,Math.min(Y-20,y-drag.dy))}paint()};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+enhance();paint();sync();listP();document.fonts.load('40px Lalezar','ا').then(paint);document.fonts.load('28px Vazirmatn','ا').then(paint)}
+function hit0(o,x,y){const inside=x>=o.x&&x<=o.x+o.w&&y>=o.y-6&&y<=o.y+o.h+6;if(o.t!='frame')return inside;return inside&&(x<o.x+30||x>o.x+o.w-30||y<o.y+30||y>o.y+o.h-30)}
+function drawBase(o){cx.fillStyle=cx.strokeStyle=o.color;const{x,y,w,h}=o;
+if(o.t=='rect')cx.fillRect(x,y,w,h);
+if(o.t=='frame'){cx.lineWidth=10;cx.strokeRect(x,y,w,h);cx.lineWidth=2;cx.strokeRect(x+14,y+14,w-28,h-28)}
+if(o.t=='circle'){cx.beginPath();cx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);cx.fill()}
+if(o.t=='star'){cx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?.22:.5;cx.lineTo(x+w/2+Math.cos(a)*w*r,y+h/2+Math.sin(a)*h*r)}cx.fill()}
+if(o.t=='sticker'){cx.font=Math.min(w,h)*.8+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.text,x+w/2,y+h/2)}
+if(o.t=='img'){let i=pics[o.src];if(!i){i=pics[o.src]=new Image();i.onload=paint;i.src=o.src}if(i.complete&&i.width)cx.drawImage(i,x,y,w,h)}
+if(o.t=='text'){cx.font=`${o.size}px ${o.font},Tahoma`;cx.textAlign=o.align;cx.direction='rtl';cx.textBaseline='top';const L=[];
+o.text.split('\n').forEach(p=>{let l='';p.split(' ').forEach(word=>{const t=l?l+' '+word:word;if(l&&cx.measureText(t).width>w){L.push(l);l=word}else l=t});L.push(l)});
+const ax=o.align=='center'?x+w/2:o.align=='left'?x:x+w;L.forEach((l,i)=>{const ly=y+i*o.size*1.7+o.size*.3;if(o.fx=='outline'){cx.lineWidth=o.size/7;cx.lineJoin='round';cx.strokeStyle=o.color=='#ffffff'?'#12204a':'#ffffff';cx.strokeText(l,ax,ly,w)}cx.fillText(l,ax,ly,w)});o.h=L.length*o.size*1.7+o.size*.3}}
+function paint(clean){if(!cv)return;fillBg(W);W.els.forEach(draw1);if(clean!==true){clearTimeout(mk);mk=setTimeout(mark,400)}
+if(sel&&clean!==true){turned(sel,()=>{cx.strokeStyle=cx.fillStyle='#e8a200';cx.lineWidth=3;cx.setLineDash([10,6]);cx.strokeRect(sel.x,sel.y,sel.w,sel.h);cx.setLineDash([]);cx.beginPath();cx.arc(sel.x+sel.w,sel.y+sel.h,18,0,7);cx.fill()})}}
+const $=id=>document.getElementById(id),msg=t=>{if($('sm'))$('sm').textContent=t};
+function sync(){$('bg').value=W.bg;$('ed').hidden=!sel;if(!sel)return;$('tx').hidden=!['text','bubble'].includes(sel.t);$('ro').value=sel.rot||0;$('al').value=sel.al??1;$('fx').value=sel.fx||'';$('tx').value=sel.text||'';$('co').value=sel.color||'#000000';$('sz').value=sel.size||26;$('fo').value=sel.font||'Vazirmatn'}
+function set(k,v){if(sel){sel[k]=v;paint()}}
+function push(o){W.els.push(o);sel=o;paint();sync()}
+function add(t,size,extra){if(t=='text')push(T('متن تازه',150,450,500,size,'#c2410c',extra,'center'));else push({t,x:300,y:460,w:t=='frame'?400:200,h:t=='rect'?120:200,color:'#0f9f9a',text:extra})}
+function addPic(f){if(!f)return;const i=new Image();i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);push({t:'img',src:c.toDataURL('image/jpeg',.85),x:200,y:450,w:400,h:400*c.height/c.width})};i.onerror=()=>msg('این تصویر باز نشد.');i.src=URL.createObjectURL(f)}
+function del(){W.els=W.els.filter(o=>o!==sel);sel=null;paint();sync()}
+function dup(){push({...sel,x:sel.x+25,y:sel.y+25})}
+function order(){W.els=W.els.filter(o=>o!==sel).concat(sel);paint()}
+function turn(){if(sel.t=='text'){sel.align={right:'center',center:'left',left:'right'}[sel.align];paint()}}
+const db=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('tolou',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>{r.result.close();ok(q.result)};t.onabort=()=>no(t.error)}});
+async function listP(){try{const k=await db('readonly',s=>s.getAllKeys()),l=$('ls');if(!l)return;l.replaceChildren(new Option('بازکردن پروژه…',''),...k.filter(n=>!n.startsWith('gal:')).map(n=>new Option(n,n)))}catch(e){msg('ذخیره‌سازی در این مرورگر در دسترس نیست.')}}
+async function saveP(){const n=$('pn').value.trim();if(!n)return msg('برای ذخیره، نام پروژه را بنویسید.');try{await db('readwrite',s=>s.put(W,n));msg('ذخیره شد. نام تکراری، نسخه‌ی قبلی را جایگزین می‌کند.');listP()}catch(e){msg('ذخیره نشد.')}}
+async function openP(n){if(!n)return;try{W=await db('readonly',s=>s.get(n));sel=null;$('pn').value=n;paint();sync()}catch(e){msg('پروژه باز نشد.')}}
+function pdf(){const j=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),c='q 595 0 0 842 0 0 cm /I Do Q',o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',`<</Type/XObject/Subtype/Image/Width ${X}/Height ${Y}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n${j}\nendstream`,`<</Length ${c.length}>>stream\n${c}\nendstream`];
+let s='%PDF-1.4\n';const at=o.map((b,i)=>{const p=s.length;s+=`${i+1} 0 obj\n${b}\nendobj\n`;return p});const x=s.length;s+=`xref\n0 6\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+return new Blob([Uint8Array.from(s,ch=>ch.charCodeAt(0))],{type:'application/pdf'})}
+async function out(k){paint(true);const data=k=='pdf'?pdf():await new Promise(r=>cv.toBlob(r,'image/png'));paint();const filename='rooznameh.'+k;
+try{if(window.claude){const d=await window.claude.use('downloads');if(!d)return msg('دریافت فایل در این نما ممکن نیست.');await d.save({filename,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}msg('خروجی آماده شد.')}catch(e){msg('فایل ذخیره نشد.')}}
+// ===== شهر امید (نمای سه‌بعدی ایزومتریک) =====
+const M=[ // x,y,رنگ,نماد,نام,موقعیت,[گزینه‌ها؛ اولی درست],درس
+[1,1,'#e8734a','🏫','مدرسه','هم‌کلاسی تازه‌واردی تنها نشسته است.',['او را به گروه دعوت می‌کنم','منتظر می‌مانم خودش بیاید','به من ربطی ندارد'],'مهربانی با پیش‌قدم‌شدن آغاز می‌شود.'],
+[6,1,'#2f9e8f','🌳','بوستان','بوستان محله پر از زباله شده است.',['با دیگران برنامه‌ی پاکسازی می‌چینم','فقط غر می‌زنم','زباله‌ی خودم را هم رها می‌کنم'],'مسئولیت‌پذیری یعنی سهم خودت را انجام دهی.'],
+[1,6,'#7a5bd0','📚','کتابخانه','فقط یک رایانه هست و همه آن را می‌خواهند.',['نوبت‌بندی عادلانه می‌کنیم','زورمندترها اول','هرکه زودتر رسید تمام روز'],'عدالت یعنی رعایت حق همه.'],
+[6,6,'#d09a20','🏠','خانه‌ی همسایه','همسایه‌ی سالمند خریدهای سنگینی دارد.',['با اجازه‌ی خانواده کمکش می‌کنم','نادیده می‌گیرم','از او فیلم می‌گیرم'],'یاری دیگران با احترام و ایمنی.'],
+[4,3,'#3f74c9','🏛️','خانه‌ی محله','برای جشن محله هر کس نظری دارد.',['گوش می‌دهیم و کارها را تقسیم می‌کنیم','حرف خودم را تحمیل می‌کنم','کنار می‌کشم'],'همکاری با شنیدن شروع می‌شود.']];
+let H;
+function cityIntro(){show(`${back}<div class="box"><h2>شهر امید</h2><p>روی ساختمان‌ها بزن تا شخصیتت به آنجا برود (یا با کلیدهای جهت حرکت کن). در هر مکان بهترین تصمیم را بگیر تا چراغ شهر روشن شود. تصمیم درست در بار اول ۲۰ امتیاز دارد.</p><button class="go" onclick="cityStart()">ورود به شهر</button></div>`)}
+function cityStart(){H={x:3.5,y:4.5,tx:3.5,ty:4.5,done:[],score:0,open:null,tried:0,go:null};
+show(`${back}<div class="box"><p id="hs"></p><canvas id="hc" width="720" height="460" style="width:100%;touch-action:manipulation"></canvas><div id="hm" aria-live="polite"></div></div>`);
+let c=document.getElementById('hc');c.onpointerdown=e=>{if(H.open!=null)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)*720/r.width,py=(e.clientY-r.top)*460/r.height;
+let k=M.findIndex((m,i)=>{const[a,b]=iso(m[0],m[1]);return Math.abs(px-a)<45&&py>b-100&&py<b+25});
+if(k>=0){H.tx=M[k][0];H.ty=M[k][1]+.8;H.go=k}else{const u=(px-360)/44,v=(py-90)/22;H.tx=clamp((u+v)/2);H.ty=clamp((v-u)/2);H.go=null}};
+timer=setInterval(step,30);cityDraw();hud()}
+const clamp=v=>Math.max(0,Math.min(7,v)),iso=(x,y)=>[360+(x-y)*44,90+(x+y)*22];
+const hud=()=>{document.getElementById('hs').textContent=`امتیاز: ${fa(H.score)} — چراغ‌های روشن: ${fa(H.done.length)} از ${fa(5)}`};
+function step(){const dx=H.tx-H.x,dy=H.ty-H.y,d=Math.hypot(dx,dy);if(d>.1){H.x+=dx/d*.1;H.y+=dy/d*.1}else if(H.go!=null){const k=H.go;H.go=null;if(!H.done.includes(k))mission(k)}cityDraw()}
+function poly(c,col,p){c.fillStyle=col;c.beginPath();p.forEach(q=>c.lineTo(...q));c.fill()}
+function cityDraw(){const c=document.getElementById('hc').getContext('2d'),n=H.done.length,g=c.createLinearGradient(0,0,0,460);g.addColorStop(0,n>3?'#8fd0ff':'#141d55');g.addColorStop(1,n>1?'#ffc48a':'#5a4a9c');c.fillStyle=g;c.fillRect(0,0,720,460);
+for(let x=0;x<8;x++)for(let y=0;y<8;y++){const[a,b]=iso(x,y);poly(c,(x==3||y==4)?'#9a9cab':(x+y)%2?'#5cae6b':'#68bb76',[[a,b-22],[a+44,b],[a,b+22],[a-44,b]])}
+const things=M.map((m,i)=>({d:m[0]+m[1],f:()=>{const[a,b]=iso(m[0],m[1]),h=64,lit=H.done.includes(i);poly(c,m[2],[[a-36,b],[a,b+18],[a,b+18-h],[a-36,b-h]]);poly(c,m[2],[[a,b+18],[a+36,b],[a+36,b-h],[a,b+18-h]]);poly(c,'#0004',[[a,b+18],[a+36,b],[a+36,b-h],[a,b+18-h]]);poly(c,'#f4efe6',[[a-36,b-h],[a,b-h-18],[a+36,b-h],[a,b-h+18]]);
+c.fillStyle=lit?'#ffe45c':'#222a4a';[-27,-14,9,22].forEach(o=>c.fillRect(a+o,b-35+(o<0?o+27:22-o)*.5,8,14));c.font='30px sans-serif';c.textAlign='center';c.fillText(m[3],a,b-h-20);c.font='bold 15px Tahoma';c.fillStyle='#fff';c.fillText(m[4]+(lit?' ✔':''),a,b+36)}}));
+things.push({d:H.x+H.y,f:()=>{const[a,b]=iso(H.x,H.y);c.font='36px sans-serif';c.textAlign='center';c.fillText('🧒',a,b)}});
+things.sort((p,q)=>p.d-q.d).forEach(t=>t.f())}
+function mission(k){H.open=k;H.tried=0;const m=M[k];H.opts=mix(m[6]);document.getElementById('hm').innerHTML=`<h2>${m[3]} ${m[5]}</h2><div class="grid">${H.opts.map((o,i)=>`<button onclick="choose(${i})">${o}</button>`).join('')}</div><p id="hf"></p>`;document.getElementById('hm').scrollIntoView({block:'nearest'})}
+function choose(i){const m=M[H.open];if(H.opts[i]!==m[6][0]){H.tried++;beep(false);document.getElementById('hf').textContent='دوباره فکر کن: این کار به شهر چه کمکی می‌کند؟';return}
+beep(true);H.done.push(H.open);H.score+=H.tried?10:20;H.open=null;hud();document.getElementById('hm').innerHTML=`<p>✨ ${m[7]}</p>`;
+if(H.done.length==5){clearInterval(timer);cityDraw();document.getElementById('hm').innerHTML+=award('city'+cLv,rate(H.score,100,70))+`<h2>شهر روشن شد! 🌅 امتیاز: ${fa(H.score)}</h2><button class="go" onclick="cityStart()">دوباره</button>`}}
+addEventListener('keydown',e=>{const d={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowRight:[1,-1],ArrowLeft:[-1,1]}[e.key];if(!d||!H||!document.getElementById('hc')||H.open!=null)return;e.preventDefault();H.tx=clamp(H.x+d[0]*.6);H.ty=clamp(H.y+d[1]*.6);const k=M.findIndex((m,i)=>Math.hypot(m[0]-H.tx,m[1]+.8-H.ty)<.7);H.go=k<0?null:k});
+// ===== برج دانایی =====
+let R;
+function towerIntro(){show(`${back}<div class="box"><h2>برج دانایی 🗼</h2><p>شش طبقه با شش چالش: الگو، جمله‌سازی، حافظه، رمزگشایی، چراغ‌ها و تصمیم. هر طبقه تا ۱۰۰ امتیاز دارد و هر خطا ۱۰ امتیاز کم می‌کند.</p><button class="go" onclick="R={f:0,s:0};floorUp()">شروع صعود</button></div>`)}
+function frame(title,body){R.err=0;show(`${back}<div class="box"><progress max="6" value="${R.f}" style="width:100%"></progress><p>طبقه‌ی ${fa(R.f+1)} از ${fa(6)} — امتیاز: ${fa(R.s)}</p><h2>${title}</h2>${body}<p id="rf" aria-live="polite"></p></div>`)}
+const miss=t=>{R.err++;beep(false);document.getElementById('rf').textContent=t||'دوباره تلاش کن.'};
+function win(msg){R.s+=Math.max(20,100-R.err*10);R.f++;beep(true);document.getElementById('rf').innerHTML=`✅ ${msg}<br><button class="go" onclick="floorUp()">طبقه‌ی بعد ⬆️</button>`;document.querySelectorAll('.t').forEach(b=>b.disabled=true)}
+const quiz=(title,right,others,msg)=>{R.a=mix([right,...others]);R.r=right;R.msg=msg;frame(title,`<div class="row">${R.a.map((o,i)=>`<button class="t" onclick="R.a[${i}]===R.r?win(R.msg):miss()">${o}</button>`).join('')}</div>`)};
+function floorUp(){const f=R.f;
+if(f==0)quiz('الگو را کامل کن: 🌑 🌒 🌓 🌔 ❓','🌕',['🌑','🌒','🌘'],'ماه در این الگو کامل شد.');
+else if(f==1){R.words=TW[wLv][0].split(' ');R.k=0;frame('واژه‌ها را به‌ترتیب بزن تا جمله ساخته شود',`<div class="row">${mix(R.words.map((w,i)=>i)).map(i=>`<button class="t" onclick="if(${i}==R.k){this.disabled=true;document.getElementById('sn').textContent+=R.words[${i}]+' ';if(++R.k==R.words.length)win('دانایی راهنمای انتخاب است.')}else miss()">${R.words[i]}</button>`).join('')}</div><h2 id="sn"></h2>`)}
+else if(f==2){R.cards=mix(['⚖️','🤝','📚','🌱','🛡️','💡'].flatMap(e=>[e,e]));R.up=[];R.found=0;frame('جفت‌ها را پیدا کن',`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${R.cards.map((_,i)=>`<button class="t" style="font-size:2rem" onclick="flip(this,${i})">❔</button>`).join('')}</div>`)}
+else if(f==3){frame('رمز را بگشا: '+TW[wLv][1],`<p>هر عدد جایگاه یک حرف در الفبای فارسی است (ا = ۱، ب = ۲، پ = ۳ …).</p><input id="code" aria-label="پاسخ"> <button class="t go" onclick="document.getElementById('code').value.trim().replace('ي','ی')===TW[wLv][2]?win('رمز «'+TW[wLv][2]+'» بود.'):miss()">بررسی</button>`)}
+else if(f==4){R.L=Array(9).fill(true);do{for(let i=0;i<TW[wLv][3];i++)toggle(Math.random()*9|0)}while(R.L.every(Boolean));frame('همه‌ی چراغ‌ها را روشن کن (هر چراغ همسایه‌هایش را هم تغییر می‌دهد)',`<div style="display:grid;grid-template-columns:repeat(3,80px);gap:8px;justify-content:center">${R.L.map((v,i)=>`<button class="t lamp" style="height:80px;font-size:2rem" onclick="lamp(${i})">${v?'💡':'⚫'}</button>`).join('')}</div><button onclick="floorUp()">چینش تازه</button>`)}
+else if(f==5)quiz('پیامی هیجان‌انگیز اما بی‌منبع به دستت رسیده. چه می‌کنی؟','بررسی می‌کنم و تا مطمئن نشده‌ام نمی‌فرستم',['فوری برای همه می‌فرستم','کمی تغییرش می‌دهم و می‌فرستم'],'مسئولیت رسانه‌ای، قله‌ی برج است!');
+else frame('🏆 به بالای برج رسیدی!',`${award('tower'+wLv,rate(R.s,540,420))}<h2>امتیاز: ${fa(R.s)} از ${fa(600)}</h2><button class="go" onclick="R={f:0,s:0};floorUp()">صعود دوباره</button>`)}
+function flip(b,i){if(R.up.length>1||R.up.some(u=>u[1]==i))return;b.textContent=R.cards[i];R.up.push([b,i]);if(R.up.length<2)return;const[[a,x],[c,y]]=R.up;
+if(R.cards[x]==R.cards[y]){a.disabled=c.disabled=true;R.up=[];beep(true);if(++R.found==6)win('حافظه‌ات عالی است.')}else{R.err+=.5;const u=R.up;setTimeout(()=>{u.forEach(p=>p[0].textContent='❔');if(R.up===u)R.up=[]},700)}}
+function toggle(i){[i,i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].forEach(j=>{if(j>=0&&j<9)R.L[j]=!R.L[j]})}
+function lamp(i){toggle(i);document.querySelectorAll('.lamp').forEach((b,j)=>b.textContent=R.L[j]?'💡':'⚫');if(R.L.every(Boolean))win('برج نورانی شد.')}
+// ===== سه بازی: رمزگشایی، مسیر طلایی، نجات دانش =====
+const start3=(title,help,fn)=>show(`${back}<div class="box"><h2>${title}</h2><p>${help}</p><button class="go" onclick="${fn}">شروع</button></div>`);
+const endBox=(t,score,fn)=>`<h2>${t} — امتیاز: ${fa(score)}</h2><button class="go" onclick="${fn}">دوباره</button>`;
+const bank=()=>mix(['mahdi','news','riddle','words'].flatMap(k=>B[k][1]));
+// رمزگشایی: [عنوان، صورت، پاسخ، گزینه‌ها، درس]
+const K=[['رمز جابه‌جایی','هر حرف یک خانه در الفبا جلو رفته است: «ب ن» در اصل چه بوده؟','ام',['ام','تو','پل'],'ب به ا و ن به م برمی‌گردد.'],
+['قفل عددی','۳ ، ۶ ، ۱۲ ، ۲۴ ، ؟','۴۸',['۳۶','۴۸','۳۰'],'هر عدد دو برابر قبلی است.'],
+['نشانه‌ها','🌱=۲ و 🌳=۵ است. 🌱+🌳+🌱 چند می‌شود؟','۹',['۷','۹','۱۲'],'۲ + ۵ + ۲ = ۹'],
+['رمز وارونه','از آخر بخوان: «ت ل ا د ع»','عدالت',['عدالت','دلالت','عادت'],'با خواندن از آخر، «عدالت» ساخته می‌شود.'],
+['نقشه‌ی راستی‌آزمایی','کدام ترتیب درست است؟','دیدن ← بررسی منبع ← تصمیم',['دیدن ← بازنشر ← بررسی','دیدن ← بررسی منبع ← تصمیم','بازنشر ← دیدن ← تصمیم'],'اول بررسی، بعد تصمیم.']];
+let D;
+function codeIntro(){start3('مأموریت رمزگشایی 🔐','پنج قفل را باز کن. هر قفل ۲۰ امتیاز دارد و با هر خطا ۵ امتیاز کم می‌شود.','D={i:0,s:0};lock()')}
+function lock(){const k=K[D.i];if(!k){show(`${back}<div class="box">${award('code'+kLv,rate(D.s,K.length*18,K.length*14))}${endBox('همه‌ی قفل‌ها باز شد 🔓',D.s,'D={i:0,s:0};lock()')}</div>`);return}D.err=0;D.o=mix(k[3]);
+show(`${back}<div class="box"><p>${'🔓'.repeat(D.i)+'🔒'.repeat(K.length-D.i)}</p><h2>${k[0]}</h2><p>${k[1]}</p><div class="row">${D.o.map((o,i)=>`<button class="op" onclick="unlock(${i})">${o}</button>`).join('')}</div><p id="df" aria-live="polite"></p></div>`)}
+function unlock(i){const k=K[D.i],f=document.getElementById('df');if(D.o[i]!==k[2]){D.err++;beep(false);f.textContent='قفل باز نشد. دوباره فکر کن.';return}
+beep(true);D.s+=Math.max(5,20-D.err*5);document.querySelectorAll('.op').forEach(b=>b.disabled=true);f.innerHTML=`✅ ${k[4]} <button class="go" onclick="D.i++;lock()">قفل بعدی</button>`}
+// مسیر طلایی
+let A;
+function runIntro(){start3('مسیر طلایی 🏃','پرسش بالای مسیر را بخوان و پیش از رسیدن دروازه‌ها، خط پاسخ درست را انتخاب کن (لمس دکمه یا کلید ۱ تا ۳). سه جان داری.','runStart()')}
+function runStart(){A={q:bank().slice(0,RUN[runLv][1]),i:0,s:0,hp:3,lane:1,x:360};
+show(`${back}<div class="box"><p id="ah"></p><h2 id="aq"></h2><canvas id="ac" width="720" height="420" style="width:100%;touch-action:manipulation"></canvas><div id="ab" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr"></div><p id="am" aria-live="polite"></p></div>`);
+document.getElementById('ac').onpointerdown=e=>{const r=e.target.getBoundingClientRect();A.lane=Math.min(2,Math.floor((e.clientX-r.left)/r.width*3))};gate()}
+function gate(){clearInterval(timer);if(A.hp<1||A.i>=A.q.length){document.getElementById('am').innerHTML=(A.hp?award('run'+runLv,Math.min(3,A.hp)):'')+endBox(A.hp?'به خط پایان رسیدی 🏁':'جان‌ها تمام شد',A.s,'runStart()');document.getElementById('ab').innerHTML='';return}
+const q=A.q[A.i];A.o=mix([q[2],...mix(q.slice(3,6)).slice(0,2)]);A.y=0;
+document.getElementById('ah').textContent=`${'❤️'.repeat(A.hp)} — امتیاز: ${fa(A.s)} — دروازه ${fa(A.i+1)} از ${fa(A.q.length)}`;document.getElementById('aq').textContent=q[1];
+document.getElementById('ab').innerHTML=A.o.map((o,i)=>`<button onclick="A.lane=${i}">${o}</button>`).join('');timer=setInterval(run,30)}
+function run(){const c=document.getElementById('ac').getContext('2d');A.y+=1/RUN[runLv][2];A.x+=(120+A.lane*240-A.x)*.2;
+c.fillStyle='#141d55';c.fillRect(0,0,720,420);poly(c,'#c8922a',[[250,0],[470,0],[720,420],[0,420]]);c.strokeStyle='#fff8';c.lineWidth=4;c.setLineDash([24,18]);c.lineDashOffset=-A.y*900;[1,2].forEach(k=>{c.beginPath();c.moveTo(250+k*73,0);c.lineTo(k*240,420);c.stroke()});c.setLineDash([]);
+const y=A.y*330,w=.3+.7*A.y;[0,1,2].forEach(i=>{const x=360+(i-1)*(75+165*A.y);c.fillStyle='#6b4bd6';c.fillRect(x-60*w,y,120*w,60*w);c.fillStyle='#fff';c.font=`bold ${34*w}px Tahoma`;c.textAlign='center';c.fillText(fa(i+1),x,y+42*w)});
+c.font='56px sans-serif';c.textAlign='center';c.fillText('🏃',A.x,385+Math.sin(A.y*80)*5);
+if(A.y>=1){clearInterval(timer);const q=A.q[A.i],ok=A.o[A.lane]===q[2];if(ok)A.s+=20;else A.hp--;beep(ok);document.getElementById('am').textContent=(ok?'✅ ':'❌ پاسخ: '+q[2]+' — ')+q[6];A.i++;
+const me=A;timer=setTimeout(()=>{if(A===me&&document.getElementById('ac'))gate()},3200)}}
+// نجات دانش
+let N;
+const MZ=['S..#...','.#.#.#*','.#...#.','*..#...','.##..#.','...*.#.','#.#...L'];
+function saveIntro(){start3('نجات دانش 📚','در هزارتو سه کلید دانش 🔑 را با پاسخ درست جمع کن و خود را به کتابخانه 🏛️ برسان. با دکمه‌ها یا کلیدهای جهت حرکت کن. حرکت کمتر، امتیاز بیشتر!','saveStart()')}
+function saveStart(){N={x:0,y:0,keys:[],moves:0,s:0,q:bank(),ask:null,end:false};
+show(`${back}<div class="box"><p id="nh"></p><div id="ng" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:430px;margin:auto;direction:ltr;text-align:center;font-size:1.5rem"></div><div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;direction:ltr;margin-top:10px"><span></span><button onclick="move(0,-1)" aria-label="بالا">⬆️</button><span></span><button onclick="move(-1,0)" aria-label="چپ">⬅️</button><button onclick="move(0,1)" aria-label="پایین">⬇️</button><button onclick="move(1,0)" aria-label="راست">➡️</button></div><div id="nm" aria-live="polite"></div></div>`);maze()}
+function maze(){document.getElementById('nh').textContent=`کلیدها: ${fa(N.keys.length)} از ${fa(3)} — حرکت: ${fa(N.moves)} — امتیاز: ${fa(N.s)}`;
+document.getElementById('ng').innerHTML=MZ.flatMap((r,y)=>[...r].map((ch,x)=>`<div style="aspect-ratio:1;border-radius:6px;background:${ch=='#'?'#394079':'#0f9f9a33'}">${N.x==x&&N.y==y?'🧒':ch=='*'&&!N.keys.includes(x+','+y)?'🔑':ch=='L'?'🏛️':''}</div>`)).join('')}
+function move(dx,dy){if(N.ask||N.end)return;const x=N.x+dx,y=N.y+dy,ch=(MZ[y]||'')[x];if(!ch||ch=='#')return;N.x=x;N.y=y;N.moves++;const m=document.getElementById('nm');m.textContent='';
+if(ch=='*'&&!N.keys.includes(x+','+y)){const q=N.q.pop();N.ask={q,o:mix(q.slice(2,6)),at:x+','+y,err:0};m.innerHTML=`<h2>${q[1]}</h2><div class="grid">${N.ask.o.map((o,i)=>`<button onclick="key(${i})">${o}</button>`).join('')}</div><p id="nf"></p>`}
+if(ch=='L'){if(N.keys.length<3)m.textContent='کتابخانه قفل است؛ همه‌ی کلیدها را پیدا کن.';else{N.end=true;N.s+=Math.max(0,100-N.moves*2);beep(true);m.innerHTML=award('save'+mzLv,rate(N.s,140,115))+endBox('دانش نجات یافت 🎉',N.s,'saveStart()')}}maze()}
+function key(i){const a=N.ask;if(a.o[i]!==a.q[2]){a.err++;beep(false);document.getElementById('nf').textContent='دوباره تلاش کن.';return}
+beep(true);N.keys.push(a.at);N.s+=Math.max(10,30-a.err*10);N.ask=null;document.getElementById('nm').textContent='🔑 '+a.q[6];maze()}
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(document.getElementById('ng')){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();move(...d)}}else if(document.getElementById('ac')&&'123'.includes(e.key))A.lane=e.key-1});
+// ===== مأموریت‌های مهدوی: هر سرزمین دو پرسش و یک فعالیت =====
+const L=[
+['⏳','سرزمین انتظار',['انتظار سازنده یعنی چه؟','اصلاح خود و کمک به جامعه','فقط منتظر ماندن','ناامیدی'],['امام مهدی (عج) چندمین امام شیعیان است؟','دوازدهم','یازدهم','دهم'],'یک عادت خوب که از امروز تمرین می‌کنی بنویس.'],
+['🌱','سرزمین امید',['در برابر شکست چه می‌کنی؟','درس می‌گیرم و دوباره تلاش می‌کنم','رها می‌کنم','دیگران را سرزنش می‌کنم'],['دوستت ناامید است. چه می‌کنی؟','گوش می‌دهم و کنارش می‌مانم','مسخره‌اش می‌کنم','بی‌توجه می‌گذرم'],'یک آرزوی خوب برای آینده‌ی شهرت بنویس.'],
+['⚖️','سرزمین عدالت',['در بازی گروهی نوبت‌ها چگونه باشد؟','برای همه منصفانه','فقط دوستانم','قوی‌ترها'],['اشتباهی کرده‌ای و دیگری سرزنش می‌شود.','حقیقت را می‌گویم','ساکت می‌مانم','تأیید می‌کنم'],'بنویس امروز چگونه می‌توانی منصف باشی.'],
+['📚','سرزمین دانایی',['پیش از پذیرفتن یک ادعای دینی یا تاریخی چه می‌کنی؟','منبع معتبر را می‌پرسم','چون جذاب است می‌پذیرم','بازنشرش می‌کنم'],['بهترین استفاده از دانش چیست؟','گره‌گشایی از مردم','فخرفروشی','پنهان کردن همیشگی'],'پرسشی بنویس که دوست داری پاسخش را پیدا کنی.'],
+['🛡️','سرزمین مقاومت دیجیتال',['کسی در گروه، هم‌کلاسی‌ات را تمسخر می‌کند.','همراهی نمی‌کنم و به بزرگ‌تر خبر می‌دهم','می‌خندم','بازنشر می‌کنم'],['ناشناسی نشانی خانه‌ات را می‌پرسد.','نمی‌دهم و به خانواده می‌گویم','می‌دهم','نشانی دوستم را می‌دهم'],'یک پیام مثبت برای فضای مجازی بنویس.'],
+['🌅','سرزمین آینده روشن',['علم و فناوری کی سودمندترند؟','وقتی با اخلاق و مسئولیت همراه باشند','وقتی فقط سرگرم کنند','وقتی در انحصار باشند'],['آینده‌ی بهتر با چه ساخته می‌شود؟','تلاش و همکاری','انتظار بی‌عمل','تنهایی'],'بنویس چه اختراع مفیدی دوست داری بسازی.']];
+let E;
+function lands(){const done=load('lands');show(`${back}<div class="box"><h2>مأموریت‌های مهدوی</h2><p>سرزمین‌ها را به‌ترتیب فتح کن. نشان‌ها: ${L.slice(0,done).map(l=>l[0]).join(' ')||'هنوز هیچ'}</p><div class="grid">${L.map((l,i)=>`<button class="tile ${i<done?'go':''}" ${i>done?'disabled':''} onclick="quest(${i})">${i>done?'🔒':l[0]} ${l[1]}<small>${i<done?'فتح شد':''}</small></button>`).join('')}</div>${done==6?'<h2>🏆 همه‌ی سرزمین‌ها فتح شد!</h2>':''}<p><button onclick="save('lands',0);lands()">شروع دوباره‌ی مأموریت‌ها</button></p></div>`)}
+function stage(){const l=L[E.l],head=`<button onclick="lands()">نقشه</button><div class="box"><p>${l[1]} — مرحله‌ی ${fa(E.s+1)} از ${fa(3)}</p>`;
+if(E.s<2){const q=l[2+E.s];E.r=q[1];E.o=mix(q.slice(1));show(`${head}<h2>${q[0]}</h2><div class="grid">${E.o.map((o,i)=>`<button onclick="if(E.o[${i}]===E.r){beep(true);E.s++;stage()}else{beep(false);this.disabled=true}">${o}</button>`).join('')}</div></div>`)}
+else show(`${head}<h2>${l[4]}</h2><textarea id="act" rows="3" aria-label="پاسخ فعالیت"></textarea><p><button class="go" onclick="claim()">دریافت نشان</button> <span id="cm"></span></p></div>`)}
+function claim(){if(document.getElementById('act').value.trim().length<5){document.getElementById('cm').textContent='چند کلمه بنویس.';return}beep(true);save('lands',Math.max(load('lands'),E.l+1));lands()}
+// ===== آزمایشگاه سواد رسانه‌ای: [موضوع، سناریو، درست، دو گزینه‌ی دیگر، درس] =====
+const V=[
+['تشخیص خبر جعلی','تیتری می‌گوید: «باورنکردنی! مدارس یک ماه تعطیل شد» و هیچ مرجعی ندارد.','خبر را در مرجع رسمی بررسی می‌کنم','به گروه کلاس می‌فرستم','چون هیجان‌انگیز است باور می‌کنم','تیتر هیجانی و بی‌مرجع نشانه‌ی هشدار است.'],
+['منابع معتبر','برای تحقیق درباره‌ی زلزله کدام منبع بهتر است؟','مرکز علمی رسمی لرزه‌نگاری','پیام ناشناس','نظر زیر یک ویدئو','منبع متخصص و پاسخ‌گو را انتخاب کن.'],
+['امنیت اطلاعات','کدام رمز عبور امن‌تر است؟','عبارتی بلند و غیرقابل‌حدس','۱۲۳۴۵۶','تاریخ تولدم','رمز بلند و یکتا بساز و به کسی نده.'],
+['اخلاق مجازی','از کسی عکس خنده‌داری داری که راضی نیست منتشر شود.','منتشر نمی‌کنم','فقط برای چند نفر می‌فرستم','با اسم مستعار می‌گذارم','رضایت و آبروی دیگران مهم است.'],
+['رفتار مسئولانه','زیر نوشته‌ی دیگری نظر مخالف داری.','محترمانه و با دلیل می‌نویسم','توهین می‌کنم','دیگران را علیه او جمع می‌کنم','می‌شود مخالف بود و مؤدب ماند.'],
+['محتوای مثبت','می‌خواهی درباره‌ی محله‌ات پست بگذاری.','یک کار نیک واقعی را با اجازه معرفی می‌کنم','خبر ساختگی جذاب می‌سازم','از دیگران مخفیانه فیلم می‌گیرم','محتوای خوب، راست و محترمانه است.'],
+['تفکر انتقادی','تبلیغی می‌گوید: «همه این را دارند، تو هم بخر.»','می‌پرسم آیا واقعاً لازمش دارم و دلیلش چیست','فوری می‌خرم','برای همه تبلیغش می‌کنم','«همه دارند» دلیل نیست.']];
+let F;
+function lab(){F={i:0,s:0};scene()}
+function scene(){const v=V[F.i];F.err=false;if(!v)return photo();F.o=mix(v.slice(2,5));
+show(`${back}<div class="box"><p>آزمایش ${fa(F.i+1)} از ${fa(8)} — ${v[0]}</p><h2>${v[1]}</h2><div class="grid">${F.o.map((o,i)=>`<button class="op" onclick="test(${i})">${o}</button>`).join('')}</div><p id="lf" aria-live="polite"></p></div>`)}
+function test(i){const v=V[F.i],f=document.getElementById('lf');if(F.o[i]!==v[2]){F.err=true;beep(false);f.textContent='پیامد این کار را در نظر بگیر و دوباره انتخاب کن.';return}
+passed(v[5])}
+function passed(t){beep(true);F.s+=F.err?5:10;document.querySelectorAll('.op').forEach(b=>b.disabled=true);document.getElementById('lf').innerHTML=`✅ ${t} <button class="go" onclick="F.i++;F.i>7?done():scene()">ادامه</button>`}
+function photo(){F.bad=Math.random()*4|0;const tree=i=>`<button class="op" onclick="spot(${i})" aria-label="درخت ${fa(i+1)}"><svg viewBox="0 0 100 90" width="100%"><ellipse cx="${i==F.bad?25:75}" cy="76" rx="26" ry="7" fill="#0007"/><rect x="45" y="45" width="10" height="32" fill="#8a5a2b"/><circle cx="50" cy="32" r="24" fill="#3da35d"/></svg></button>`;
+show(`${back}<div class="box"><p>آزمایش ${fa(8)} از ${fa(8)} — تصویر دستکاری‌شده</p><h2>خورشید سمت چپ است ☀️ کدام درخت به تصویر اضافه شده است؟</h2><div class="grid" style="direction:ltr">${[0,1,2,3].map(tree).join('')}</div><p id="lf" aria-live="polite"></p></div>`)}
+function spot(i){if(i!==F.bad){F.err=true;beep(false);document.getElementById('lf').textContent='به جهت سایه‌ها دقت کن.';return}F.i=7;passed('وقتی خورشید چپ است، سایه باید سمت راست بیفتد.')}
+function done(){show(`${back}<div class="box"><h2>🔬 آزمایشگاه کامل شد</h2>${award('lab',rate(F.s,75,60))}<h2>امتیاز: ${fa(F.s)} از ${fa(80)}</h2><button class="go" onclick="lab()">دوباره</button></div>`)}
+// ===== کارگاه تولید محتوا =====
+function workshop(){const b=(f,t,s)=>`<button class="tile go" onclick="${f}">${t}<small>${s}</small></button>`;
+show(`${back}<div class="box"><h2>کارگاه تولید محتوای دیجیتال</h2><div class="grid">${b('paintRoom()','نقاشی دیجیتال','قلم و پاک‌کن')}${b("make('poster')",'پوسترساز','پیام فرهنگی')}${b("make('card')",'کارت‌ساز','کارت تبریک')}${b("make('comic')",'داستان و کمیک','چهار قاب')}${b('info()','اینفوگرافیک','نمودار میله‌ای')}${b('studio()','صفحه‌ی آزاد','همه‌ی ابزارها')}</div></div>`)}
+const openDoc=(bg,els)=>{W={bg,els};studio()};
+function info(){show(`<button onclick="workshop()">بازگشت به کارگاه</button><div class="box"><h2>اینفوگرافیک ساده</h2><p>عنوان:</p><input id="it" value="کارهای نیک هفته‌ی ما"><p>هر خط: برچسب | عدد (تا ۶ خط). منبع آمار را هم بنویسید.</p><textarea id="iv" rows="6">کمک در خانه | 12\nکمک به دوست | 8\nپاکیزگی مدرسه | 5</textarea><input id="is" placeholder="منبع آمار"><p><button class="go" onclick="buildInfo()">ساخت</button> <span id="sm"></span></p></div>`)}
+const num=s=>Number(String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+function buildInfo(){const D=$('iv').value.split('\n').map(l=>l.split('|')).filter(p=>p.length==2&&num(p[1])>0).slice(0,6);if(!D.length)return msg('دست‌کم یک خط درست بنویسید.');
+const max=Math.max(...D.map(p=>num(p[1]))),col=['#0f9f9a','#6b4bd6','#e8a200','#d6455d','#2f6fd0','#3da35d'];
+openDoc('#ffffff',[T($('it').value,50,60,700,56,'#12204a','Lalezar','center'),...D.flatMap((p,i)=>{const w=Math.max(20,680*num(p[1])/max),y=220+i*130;return[T(`${p[0].trim()}: ${fa(num(p[1]))}`,60,y,680,30,'#12204a'),{t:'rect',x:740-w,y:y+55,w,h:45,color:col[i]}]}),T('منبع: '+($('is').value||'…'),60,1050,680,24,'#555555')])}
+// نقاشی
+function paintRoom(){show(`<button onclick="workshop()">بازگشت به کارگاه</button><div class="box"><h2>نقاشی دیجیتال</h2><div class="row"><select id="tool" aria-label="ابزار">${[['pen','قلم'],['marker','ماژیک'],['neon','نئون'],['spray','اسپری'],['line','خط'],['rect','مستطیل'],['oval','بیضی'],['stamp','مُهر ستاره'],['er','پاک‌کن']].map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select>${['#12204a','#d6455d','#ffc542','#3da35d','#0f9f9a','#6b4bd6','#ffffff'].map(c=>`<button style="background:${c};width:40px;height:40px" aria-label="رنگ ${c}" onclick="$('pc').value='${c}'"></button>`).join('')}<input type="color" id="pc" value="#12204a"><label>ضخامت <input type="range" id="pw" min="2" max="60" value="10"></label><button onclick="undo()">↶</button><button onclick="redo()">↷</button><button onclick="snap();blank()">صفحه‌ی نو</button></div><canvas id="pa" width="800" height="600" style="width:100%;touch-action:none;background:#fff;margin-top:8px"></canvas><div class="row"><input id="gn" placeholder="عنوان اثر"><button class="go" onclick="toGallery($('pa'))">افزودن به نمایشگاه</button><button onclick="$('pa').toBlob(b=>give(b,'naghashi.png'))">خروجی PNG</button></div><p id="sm" aria-live="polite"></p></div>`);
+const c=$('pa');pg=c.getContext('2d');hist=[];fwd=[];blank();let a,last,base;
+const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*600/r.height]};
+function stroke(p){const t=$('tool').value,w=+$('pw').value,col=t=='er'?'#ffffff':$('pc').value;pg.save();pg.strokeStyle=pg.fillStyle=col;pg.lineWidth=w;pg.lineCap=pg.lineJoin='round';
+if(['line','rect','oval'].includes(t)){pg.putImageData(base,0,0);pg.beginPath();const dx=p[0]-a[0],dy=p[1]-a[1];if(t=='line'){pg.moveTo(...a);pg.lineTo(...p)}else if(t=='rect')pg.rect(...a,dx,dy);else pg.ellipse(a[0]+dx/2,a[1]+dy/2,Math.abs(dx/2),Math.abs(dy/2),0,0,7);pg.stroke()}
+else if(t=='spray')for(let i=0;i<w*2;i++){const r=Math.random()*w*1.5,q=Math.random()*7;pg.fillRect(p[0]+r*Math.cos(q),p[1]+r*Math.sin(q),2,2)}
+else if(t=='stamp'){pg.font=w*3+'px sans-serif';pg.textAlign='center';pg.fillText('★',...p)}
+else{if(t=='marker')pg.globalAlpha=.25;if(t=='neon'){pg.shadowColor=col;pg.shadowBlur=w*2;pg.strokeStyle='#fff'}pg.beginPath();pg.moveTo(...last);pg.lineTo(...p);pg.stroke()}pg.restore();last=p}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);snap();base=hist.at(-1);a=last=pt(e);stroke(a)};
+c.onpointermove=e=>{if(a&&$('tool').value!='stamp')stroke(pt(e))};c.onpointerup=c.onpointercancel=()=>a=null}
+let fwd=[];
+const snap=()=>{hist.push(pg.getImageData(0,0,800,600));if(hist.length>20)hist.shift();fwd=[]},redo=()=>{const d=fwd.pop();if(d){hist.push(pg.getImageData(0,0,800,600));pg.putImageData(d,0,0)}};
+let pg,er,hist=[];
+const blank=()=>{pg.fillStyle='#fff';pg.fillRect(0,0,800,600)},undo=()=>{const d=hist.pop();if(d){fwd.push(pg.getImageData(0,0,800,600));pg.putImageData(d,0,0)}};
+async function give(data,filename){try{if(window.claude){const d=await window.claude.use('downloads');if(!d)return msg('دریافت فایل در این نما ممکن نیست.');await d.save({filename,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}msg('خروجی آماده شد.')}catch(e){msg('فایل ذخیره نشد.')}}
+// ===== نمایشگاه آثار =====
+async function toGallery(c){const title=$('gn').value.trim()||'اثر بدون عنوان';try{await db('readwrite',s=>s.put({title,src:c.toDataURL('image/jpeg',.85)},'gal:'+Date.now()));msg('به نمایشگاه افزوده شد.')}catch(e){msg('ذخیره نشد.')}}
+async function gallery(){show(`${back}<div class="box"><h2>نمایشگاه آثار دانش‌آموزان</h2><p id="sm">آثار ذخیره‌شده روی این دستگاه</p><div class="grid" id="gl"></div></div>`);
+try{const keys=(await db('readonly',s=>s.getAllKeys())).filter(k=>k.startsWith('gal:'));const box=$('gl');if(!box)return;if(!keys.length)return msg('هنوز اثری نیست. از کارگاه یا روزنامه‌دیواری اضافه کنید.');
+for(const k of keys){const a=await db('readonly',s=>s.get(k)),f=document.createElement('figure'),i=new Image(),t=document.createElement('figcaption'),x=document.createElement('button');f.style.margin=0;i.src=a.src;i.alt=t.textContent=a.title;i.style.width='100%';i.onclick=()=>i.requestFullscreen&&i.requestFullscreen().catch(()=>{});x.textContent='حذف';
+x.onclick=async()=>{if(x.textContent=='حذف'){x.textContent='مطمئنم، حذف شود';return}await db('readwrite',s=>s.delete(k));f.remove()};f.append(i,t,x);box.append(f)}}catch(e){msg('نمایشگاه در این مرورگر باز نشد.')}}
+// ===== پازل‌های فکری =====
+const SENT=['با امید حرکت کن با دانایی انتخاب کن آینده را بساز','پیش از بازنشر هر خبر منبع آن را با دقت بررسی کن','جامعه‌ی بهتر با همکاری مهربانی و عدالت همه‌ی مردم ساخته می‌شود','نوجوان آگاه در فضای مجازی از آبروی دیگران مانند آبروی خود پاسداری می‌کند','انتظار سازنده یعنی هر روز برای بهتر شدن خود و جامعه تلاش کنیم','دانش وقتی ارزشمندتر است که گرهی از کار مردم باز کند'];
+const PZ={sent:['جمله‌سازی بلند',SENT.map(t=>['واژه‌ها را به‌ترتیب بزن تا جمله ساخته شود',t.split(' ')])],word:['پازل کلمات',['مسئولیت‌پذیری','راستی‌آزمایی','خودسازی','نوع‌دوستی','امیدآفرینی','عدالت‌خواهی'].map(w=>['حرف‌ها را به‌ترتیب بزن تا واژه ساخته شود',w.split('')])],
+gap:['جمله‌های ناقص',[['با امید ___ کن','حرکت','توقف','عجله'],['پیش از بازنشر، ___ را بررسی کن','منبع','رنگ','طول'],['با دانایی ___ کن','انتخاب','فرار','پنهان'],['رمز عبورت را به کسی ___','نده','بفروش','بگو']]],
+cipher:['رمزگشایی',[['در رمز، هر عدد جایگاه حرف در الفبا است (ا=۱): ۲ ، ۱ ، ۱۳','باز','تاب','ناز'],['وارونه بخوان: «ی ن ا ب ر ه م»','مهربانی','مهمانی','نگهبانی'],['۲ ، ۵ ، ۱۰ ، ۱۷ ، ؟','۲۶','۲۴','۲۵']]]};
+// رمز نخست: ب=۲ ، ا=۱ ، ز=۱۳
+let U;
+function puzzles(){const b=(f,t)=>`<button class="tile go" onclick="${f}">${t}</button>`;
+show(`${back}<div class="box"><h2>شهر پازل‌ها</h2><div class="grid">${b('puzzle(3)','پازل تصویری')}${b("think('sent')",'جمله‌سازی بلند')}${b("think('word')",'پازل کلمات')}${b("think('gap')",'جمله‌های ناقص')}${b("think('cipher')",'رمزگشایی')}${b("think('all')",'چندمرحله‌ای')}${b("think('all',90)",'پازل زمانی (۹۰ ثانیه)')}</div></div>`)}
+function think(k,limit){const list=(k=='all'?['word','gap','cipher']:[k]).flatMap(t=>mix(PZ[t][1]).slice(0,k=='all'?2:6).map(v=>({t,v})));
+U={k,limit,list,i:0,s:0,left:limit};item();if(limit)timer=setInterval(()=>{U.left--;const e=$('pt');if(e)e.textContent=fa(U.left);if(U.left<=0)over()},1000)}
+function item(){const it=U.list[U.i];if(!it)return over();U.err=0;U.n=0;const word=it.t=='word'||it.t=='sent',v=it.v;U.word=word?v[1]:null;U.right=word?null:v[1];U.o=mix(word?v[1].map((c,i)=>i):v.slice(1));
+const h=`<button onclick="puzzles()">بازگشت به پازل‌ها</button><div class="box"><p>${fa(U.i+1)} از ${fa(U.list.length)} — امتیاز: ${fa(U.s)}${U.limit?` — زمان: <b id="pt">${fa(U.left)}</b>`:''}</p><h2>${v[0]}</h2><div class="row">${U.o.map((o,i)=>`<button class="op" onclick="pickP(this,${i})">${word?U.word[o]:o}</button>`).join('')}</div><h2 id="built"></h2><p id="pm" aria-live="polite"></p></div>`;
+// show زمان‌سنج را پاک می‌کند، پس مستقیم رسم می‌شود
+app.innerHTML=h}
+function pickP(b,i){if(U.lock)return;if(U.word){if(U.word[U.o[i]]!==U.word[U.n])return wrong();b.disabled=true;$('built').textContent+=U.word[U.n]+(U.word.join('').length>U.word.length*1.8?' ':'');if(++U.n<U.word.length)return}else if(U.o[i]!==U.right)return wrong();
+beep(true);U.s+=Math.max(2,10-U.err*3);U.lock=true;$('pm').textContent='✅ آفرین!';const me=U;setTimeout(()=>{if(U===me&&$('pm')){U.lock=false;U.i++;item()}},900)}
+function wrong(){U.err++;beep(false);$('pm').textContent='دوباره تلاش کن.'}
+function over(){show(`<button onclick="puzzles()">بازگشت به پازل‌ها</button><div class="box"><h2>${U.i>=U.list.length?'همه را حل کردی! 🧩':'زمان تمام شد'}</h2><h2>امتیاز: ${fa(U.s)}</h2><button class="go" onclick="think('${U.k}'${U.limit?','+U.limit:''})">دوباره</button></div>`)}
+// ===== پنل معلم =====
+const hist0=()=>{try{return JSON.parse(localStorage.getItem('results'))||[]}catch(e){return []}};
+function record(){save('results',JSON.stringify([{d:new Date().toLocaleDateString('fa-IR'),t:S.t=='own'?'پرسش‌های معلم':B[S.t][0],r:C.names.map((n,i)=>`${n}: ${fa(C.s[i])}`).join(' | ')},...hist0()].slice(0,30)))}
+function teacher(){const sel2=(id,label,opts,val)=>`<label>${label} <select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${v==val?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const types=Object.entries(B).map(([k,v])=>[k,v[0]]);if(own().length)types.push(['own','پرسش‌های معلم']);
+show(`${back}<div class="box"><h2>پنل معلم</h2><h2>آماده‌سازی مسابقه</h2><div class="row">${sel2('tt','نوع',types,S.t)}${sel2('tm','شرکت‌کنندگان',[[1,'تک‌نفره'],[2,'دونفره'],[3,'سه گروه'],[4,'چهار گروه']],S.m)}${sel2('td','سطح',[[1,'آسان'],[2,'متوسط'],[3,'دشوار']],S.d)}${sel2('ts','زمان هر پرسش',[[0,'خودکار'],[15,fa(15)],[30,fa(30)],[60,fa(60)]],S.sec||0)}<button class="go" onclick="apply()">ادامه و نام‌گذاری گروه‌ها</button></div>
+<p>برای نوشتن پرسش تازه، در صفحه‌ی مسابقه «ساخت مسابقه توسط معلم» را باز کنید.</p>
+<h2>امتیازهای اخیر</h2>${hist0().map(h=>`<p>${h.d} — ${h.t} — ${h.r}</p>`).join('')||'<p>هنوز مسابقه‌ای ثبت نشده است.</p>'}<div class="row"><button onclick="if(this.dataset.ok){save('results','[]');teacher()}else{this.dataset.ok=1;this.textContent='دوباره بزنید تا پاک شود'}">پاک کردن امتیازها</button><button onclick="gallery()">آثار دانش‌آموزان</button><button onclick="puzzles()">پازل‌ها</button></div></div>`)}
+function apply(){S.t=$('tt').value;S.m=+$('tm').value;S.d=+$('td').value;S.sec=+$('ts').value;S.names=[];contest()}
+// ===== ارتقای کارگاه =====
+const unrot=(o,x,y)=>{const a=-(o.rot||0)*Math.PI/180,cX=o.x+o.w/2,cY=o.y+o.h/2,dx=x-cX,dy=y-cY;return[cX+dx*Math.cos(a)-dy*Math.sin(a),cY+dx*Math.sin(a)+dy*Math.cos(a)]};
+const hit=(o,x,y)=>hit0(o,...unrot(o,x,y));
+function turned(o,fn){cx.save();cx.translate(o.x+o.w/2,o.y+o.h/2);cx.rotate((o.rot||0)*Math.PI/180);cx.translate(-o.x-o.w/2,-o.y-o.h/2);fn();cx.restore()}
+function draw1(o){turned(o,()=>{cx.globalAlpha=o.al??1;if(o.fx=='shadow'){cx.shadowColor='#0007';cx.shadowBlur=14;cx.shadowOffsetY=8}if(o.fx=='glow'){cx.shadowColor='#ffd34d';cx.shadowBlur=28}
+if(o.t=='art')scene2(o);else if(o.t=='bubble'){const{x,y,w,h}=o;cx.fillStyle='#fff';cx.strokeStyle='#12204a';cx.lineWidth=4;cx.beginPath();cx.roundRect(x,y,w,h,40);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(x+w*.25,y+h-2);cx.lineTo(x+w*.18,y+h+40);cx.lineTo(x+w*.45,y+h-2);cx.fill();cx.stroke();cx.shadowColor='transparent';drawBase({...o,t:'text',x:x+20,y:y+18,w:w-40,align:'center',fx:''})}else drawBase(o)})}
+function scene2({x,y,w,h,kind}){cx.save();cx.beginPath();cx.roundRect(x,y,w,h,24);cx.clip();
+const g=cx.createLinearGradient(0,y,0,y+h),C2=[['#3b2f8f','#ffb066'],['#8fd3ff','#eafff2'],['#070d2e','#31408c'],['#ffd9a0','#ff8f70']][kind];g.addColorStop(0,C2[0]);g.addColorStop(1,C2[1]);cx.fillStyle=g;cx.fillRect(x,y,w,h);
+const dot=(px,py,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x+px*w,y+py*h,r*w,0,7);cx.fill()};
+if(kind==2){for(let i=0;i<40;i++)dot(i*37%100/100,i*61%70/100,.006,'#fff');dot(.78,.22,.09,'#ffe9a8')}else dot(.5,.68,.16,'#ffd34d');
+if(kind==3)for(let i=0;i<9;i++)dot(.08+i*.105,.14+Math.abs(4-i)*.02,.04,'#d6455d');
+[['#2f9e8f',.72,.25],['#14305c',.86,.75]].forEach(([c,t,p])=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(x,y+h);cx.lineTo(x,y+h*t);cx.quadraticCurveTo(x+w*p,y+h*(t-.28),x+w,y+h*(t+.04));cx.lineTo(x+w,y+h);cx.fill()});cx.restore()}
+let past=[],next=[],mk;
+function mark(){const s=JSON.stringify(W);if(s!==past.at(-1)){past.push(s);next=[];if(past.length>30)past.shift()}}
+function hop(back_){if(back_){if(past.length<2)return;next.push(past.pop())}else{if(!next.length)return;past.push(next.pop())}W=JSON.parse(past.at(-1));sel=null;paint();sync()}
+function enhance(){past=[JSON.stringify(W)];next=[];
+cv.insertAdjacentHTML('beforebegin',`<div class="row"><button onclick="hop(true)">↶ برگشت</button><button onclick="hop(false)">↷ جلو</button><button onclick="push({t:'bubble',text:'سلام!',x:220,y:400,w:340,h:170,size:34,color:'#12204a',font:'Vazirmatn'})">💬 حباب گفت‌وگو</button><label>رنگ دوم پس‌زمینه <input type="color" id="b2" oninput="W.bg2=this.value;paint()"></label><button onclick="delete W.bg2;paint()">تک‌رنگ</button></div><div class="row">کتابخانه: ${['طلوع','روز روشن','شب پرستاره','گلباران'].map((n,i)=>`<button onclick="push({t:'art',kind:${i},x:150,y:380,w:500,h:340})">${n}</button>`).join('')}</div>`);
+$('ed').insertAdjacentHTML('beforeend',`<div class="row"><label>چرخش <input type="range" id="ro" min="-180" max="180" oninput="set('rot',+this.value)"></label><label>شفافیت <input type="range" id="al" min="0.15" max="1" step="0.05" oninput="set('al',+this.value)"></label><label>جلوه <select id="fx" onchange="set('fx',this.value)"><option value="">ساده</option><option value="shadow">سایه</option><option value="glow">درخشش</option><option value="outline">دورخط متن</option></select></label></div>`)}
+// طرح‌های آماده با پیش‌نمایش
+function designs(k){const S3=[['#141d55','#ff9f68','#ffffff',0],['#e8fbfb','#ffffff','#08504d',1],['#070d2e','#31408c','#ffe9a8',2]];
+return S3.map(([bg,bg2,c,a])=>{const t=(s,y,z,f='Vazirmatn')=>({...T(s,60,y,680,z,c,f,'center'),fx:'shadow'}),pic=(y,h)=>({t:'art',kind:k=='card'?3:a,x:70,y,w:660,h,fx:'shadow'});
+return{bg,bg2,els:k=='poster'?[t('با امید حرکت کن',80,84,'Lalezar'),pic(280,560),t('پیام خود را اینجا بنویسید',900,44),t('مدارس سما سروستان',1050,28)]:[{t:'frame',x:30,y:30,w:740,h:1070,color:c},t('نیمه‌ی شعبان مبارک',110,66,'Lalezar'),pic(310,480),t('تقدیم به …',860,42),t('با آرزوی روزهای روشن',960,32)]}})}
+function make(k){if(k=='comic'){const els=[0,1,2,3].flatMap(i=>{const x=i%2?30:410,y=i<2?30:575;return[{t:'art',kind:[0,1,3,2][i],x,y,w:360,h:525},{t:'frame',x,y,w:360,h:525,color:'#12204a'},{t:'bubble',text:`گفت‌وگوی قاب ${fa(i+1)}`,x:x+40,y:y+40,w:280,h:120,size:28,color:'#12204a',font:'Vazirmatn'},{t:'sticker',x:x+90,y:y+310,w:180,h:180,text:['🧒','🤔','🤝','🌟'][i]}]});return openDoc('#ffffff',els)}
+const list=designs(k);show(`<button onclick="workshop()">بازگشت به کارگاه</button><div class="box"><h2>یک طرح انتخاب کنید</h2><div class="grid" id="dg"></div></div>`);
+list.forEach(d=>{const c=document.createElement('canvas');c.width=X;c.height=Y;c.style.cssText='width:100%;border-radius:14px;cursor:pointer;box-shadow:0 4px 14px #0006';c.tabIndex=0;$('dg').append(c);cx=c.getContext('2d');fillBg(d);d.els.forEach(draw1);c.onclick=()=>{W=d;studio()};c.onkeydown=e=>{if(e.key=='Enter')c.click()}})}
+function fillBg(d){if(d.bg2){const g=cx.createLinearGradient(0,0,0,Y);g.addColorStop(0,d.bg);g.addColorStop(1,d.bg2);cx.fillStyle=g}else cx.fillStyle=d.bg;cx.fillRect(0,0,X,Y)}
+// ===== مأموریت‌ها به‌صورت بازی سکویی =====
+let Q2;const LEN=3400,PITS=[[560,660],[1400,1510],[1850,1950],[2620,2730]],PLAT=[[330,270],[800,260],[950,190],[1650,260],[2350,250],[2900,270]];
+const SKY=[['#1b1f5e','#f2a65a'],['#8fd3ff','#eafff2'],['#4b3aa8','#ffc48a'],['#0e6b72','#c9f7ee'],['#070d2e','#31408c'],['#ff8f70','#ffe9b0']];
+function quest(i){E={l:i,s:0};show(`<button onclick="lands()">نقشه</button><div class="box"><h2>${L[i][0]} ${L[i][1]}</h2><p>بدو و بپر، ستاره‌ها را جمع کن، از «ابرهای شایعه» دوری کن (یا رویشان بپر) و دروازه‌های دانایی را باز کن تا به پرچم برسی.</p><p>کلیدهای جهت و فاصله، یا دکمه‌های پایین بازی.</p><button class="go" onclick="begin()">▶ شروع بازی</button></div>`)}
+function begin(){const stars=[...PLAT.map(p=>[p[0]+50,p[1]-35]),...PITS.map(p=>[(p[0]+p[1])/2,230]),[220,310],[1250,310],[2100,310],[3100,310]];
+Q2={x:60,y:340,vy:0,hp:3,score:0,keys:{},ground:true,face:1,safe:60,hurt:0,t:0,ask:null,over:false,stars:stars.map(s=>({x:s[0],y:s[1],on:true})),
+foes:[[900,780,1050],[1750,1620,1820],[2450,2250,2580],[3050,2850,3150]].map(f=>({x:f[0],a:f[1],b:f[2],v:2+E.l*.3,on:true})),gates:[{x:1150,q:L[E.l][2],open:false},{x:2200,q:L[E.l][3],open:false}]};
+const btn=(k,t,n)=>`<button data-k="${k}" aria-label="${n}" style="min-width:84px;min-height:64px;font-size:1.8rem;user-select:none;touch-action:none">${t}</button>`;
+show(`<button onclick="lands()">خروج</button><div class="box" style="padding:8px"><canvas id="qc" width="720" height="400" style="width:100%;border-radius:14px;touch-action:none"></canvas><div class="row" style="direction:ltr;justify-content:space-between;margin-top:8px"><span class="row">${btn('l','⬅️','چپ')}${btn('r','➡️','راست')}</span><span class="row">${btn('j','⤴️ پرش','پرش')}${btn('f','↗️ پرش به جلو','پرش به جلو')}</span></div><div id="qm" aria-live="polite"></div></div>`);
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.style.webkitTouchCallout='none';b.onpointerdown=e=>{e.preventDefault();Q2.keys[k]=true;if(k=='j'||k=='f'){Q2.buf=7;Q2.kind=k}};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>Q2.keys[k]=false;b.oncontextmenu=e=>e.preventDefault()});
+timer=setInterval(tick,30)}
+function hurt(msg){const p=Q2;p.hp--;p.hurt=45;beep(false);if(p.hp<1)finishQ(false,msg)}
+function tick(){const p=Q2;if(p.ask||p.over)return;p.t++;if(p.hurt)p.hurt--;const k=p.keys;let dx=(k.r?6:0)-(k.l?6:0);if(dx){p.face=dx>0?1:-1;p.recent=p.t}
+// لمس کوتاه تا چند لحظه به یاد می‌ماند و کمی پس از ترک لبه هم می‌شود پرید
+p.coy=p.ground?5:(p.coy||0)-1;if(p.buf>0)p.buf--;const fw=k.f||(p.buf>0&&p.kind=='f');
+if((k.j||k.f||p.buf>0)&&p.coy>0&&p.vy>=0){p.vy=-15;p.ground=false;p.coy=0;p.buf=0;p.air=fw?1:dx?p.face:p.t-p.recent<15?p.face:0}
+if(!dx&&!p.ground)dx=(p.air||0)*6;if(dx)p.face=dx>0?1:-1;p.x=Math.max(20,p.x+dx);
+const old=p.y;p.vy+=.8;p.y+=p.vy;p.ground=false;
+for(const[px,py]of PLAT)if(p.vy>=0&&old<=py&&p.y>=py&&p.x>px-12&&p.x<px+112){p.y=py;p.vy=0;p.ground=true}
+const pit=PITS.some(q=>p.x>q[0]+10&&p.x<q[1]-10);if(!pit&&old<=375&&p.y>=340){p.y=340;p.vy=0;p.ground=true;if(!PITS.some(q=>p.x>q[0]-30&&p.x<q[1]+30))p.safe=p.x}
+if(p.ground)p.air=0;
+if(p.y>460){p.x=p.safe;p.y=340;p.vy=0;hurt('در گودال افتادی.')}
+for(const s of p.stars)if(s.on&&Math.abs(s.x-p.x)<30&&Math.abs(s.y-(p.y-25))<38){s.on=false;p.score+=10;beep(true)}
+for(const f of p.foes){if(!f.on)continue;f.x+=f.v;if(f.x<f.a||f.x>f.b)f.v*=-1;if(Math.abs(f.x-p.x)<34&&p.y>295&&p.y<=345){if(p.vy>1){f.on=false;p.vy=-10;p.score+=20;beep(true)}else if(!p.hurt){p.x-=p.face*70;hurt('ابر شایعه تو را گرفت.')}}}
+for(const g of p.gates)if(!g.open&&p.x>g.x-25){p.x=g.x-25;if(!p.ask&&!p.over)askGate(g)}
+if(p.x>=LEN-80&&!p.over)finishQ(true);drawQ()}
+function askGate(g){const p=Q2;p.ask=g;p.keys={};g.o=mix(g.q.slice(1));drawQ();const m=document.getElementById('qm');m.innerHTML=`<h2>🚪 ${g.q[0]}</h2><div class="grid">${g.o.map((o,i)=>`<button onclick="openGate(${i})">${o}</button>`).join('')}</div><p id="qf"></p>`;m.scrollIntoView({block:'nearest'})}
+function openGate(i){const p=Q2,g=p.ask;if(!g)return;if(g.o[i]!==g.q[1]){document.getElementById('qf').textContent='دروازه باز نشد؛ یک قلب از دست رفت.';hurt('پاسخ‌ها درست نبود.');return}
+beep(true);g.open=true;p.ask=null;p.score+=50;document.getElementById('qm').innerHTML=''}
+function finishQ(ok,msg){const p=Q2;p.over=true;p.ask=null;clearInterval(timer);const m=document.getElementById('qm');
+m.innerHTML=ok?`<h2>🏁 مرحله تمام شد! امتیاز: ${fa(p.score+p.hp*30)}</h2><button class="go" onclick="E.s=2;stage()">دریافت نشان سرزمین</button>`:`<h2>💔 ${msg}</h2><button class="go" onclick="begin()">تلاش دوباره</button>`}
+function drawQ(){const el=document.getElementById('qc');if(!el)return;const c=el.getContext('2d'),p=Q2,cam=Math.max(0,Math.min(LEN-720,p.x-260)),g=c.createLinearGradient(0,0,0,400);g.addColorStop(0,SKY[E.l][0]);g.addColorStop(1,SKY[E.l][1]);c.fillStyle=g;c.fillRect(0,0,720,400);
+const circ=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};circ(600,80,38,'#ffe28a');
+[[.2,'#0003',200],[.45,'#0005',150]].forEach(([s,col,h])=>{for(let i=-1;i<12;i++){const x=i*260-(cam*s)%260;poly(c,col,[[x,400],[x+130,400-h],[x+260,400]])}});
+deco(c,cam);c.save();c.translate(-cam,0);
+let from=0;for(const[a,b]of[...PITS,[LEN,LEN]]){c.fillStyle='#6b4a2b';c.fillRect(from,340,a-from,60);c.fillStyle='#43b05c';c.fillRect(from,340,a-from,14);from=b}
+for(const[x,y]of PLAT){c.fillStyle='#8a5a2b';c.fillRect(x,y,100,18);c.fillStyle='#43b05c';c.fillRect(x,y,100,7)}
+c.textAlign='center';for(const s of p.stars)if(s.on){c.font='28px sans-serif';c.fillText('⭐',s.x,s.y+Math.sin(p.t/8+s.x)*5+8)}
+for(const f of p.foes)if(f.on){[[-16,322,15],[0,312,20],[17,322,15]].forEach(([o,y,r])=>circ(f.x+o,y,r,'#3b3b52'));[-7,9].forEach(o=>circ(f.x+o,314,4,'#ff5a5a'))}
+for(const q of p.gates){c.fillStyle=q.open?'#ffd34d55':'#6b4bd6';c.fillRect(q.x-8,200,26,140);c.font='34px sans-serif';c.fillText(q.open?'✨':'🔒',q.x+5,190)}
+c.font='60px sans-serif';c.fillText('🚩',LEN-60,336);
+if(p.hurt%8<4)hero(c,p);
+c.restore();c.fillStyle='#0008';c.fillRect(8,8,250,36);c.fillStyle='#fff';c.font='bold 18px Tahoma';c.textAlign='left';c.fillText(`${'❤️'.repeat(Math.max(0,p.hp))}   ⭐ ${fa(p.score)}`,18,32)}
+const qkey=(e,v)=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'}[e.key];if(k&&Q2&&document.getElementById('qc')&&!Q2.ask&&!Q2.over){e.preventDefault();Q2.keys[k]=v;if(v&&k=='j'&&!e.repeat){Q2.buf=7;Q2.kind=k}}};
+addEventListener('keydown',e=>qkey(e,true));addEventListener('keyup',e=>qkey(e,false));
+// ===== اتاق بازی دونفره =====
+const PL=[['🦁','#d6455d'],['🦅','#2f6fd0']];let V2;
+const who=i=>`${PL[i][0]} ${V2.n[i]}`,roomBack='<button onclick="clearInterval(timer);room()">بازگشت به اتاق</button>';
+function room(){const n=V2?V2.n:['بازیکن اول','بازیکن دوم'];
+show(`${back}<div class="box"><h2>اتاق بازی دونفره</h2><p>دو بازیکن، یک دستگاه.</p><div class="row">${[0,1].map(i=>`<label>${PL[i][0]} <input id="p${i}" value="${n[i]}"></label>`).join('')}</div><div class="grid">${[['tug','طناب‌کشی دانش','هم‌زمان؛ هرکه زودتر درست بزند'],['race','مسابقه‌ی ستاره‌ها','هم‌زمان؛ ۴۵ ثانیه'],['memo','نبرد حافظه','نوبتی']].map(g=>`<button class="tile go" onclick="enter('${g[0]}')">${g[1]}<small>${g[2]}</small></button>`).join('')}<button class="tile go" onclick="S.m=4;S.names=[];contest()">مسابقه‌ی گروهی<small>تا چهار گروه</small></button></div></div>`)}
+function enter(k){const n=[0,1].map(i=>esc($('p'+i).value.trim()||'بازیکن '+fa(i+1)));V2={k,n,s:[0,0]};({tug,race,memo})[k]()}
+function champion(){clearInterval(timer);const[a,b]=V2.s;beep(true);show(`${roomBack}<div class="box" style="text-align:center"><h1>🏆</h1><h2>${a==b?'مساوی شدید!':'برنده: '+who(a>b?0:1)}</h2><p>${who(0)}: ${fa(a)} — ${who(1)}: ${fa(b)}</p><button class="go" onclick="V2.s=[0,0];({tug,race,memo})[V2.k]()">دوباره</button></div>`)}
+// طناب‌کشی
+function tug(){V2.q=bank();V2.i=0;V2.rope=0;tugQ()}
+function tugQ(){if(Math.abs(V2.rope)>=4||V2.i>=V2.q.length)return champion();const q=V2.q[V2.i];V2.o=mix(q.slice(2,6));V2.out=[false,false];V2.done=false;
+show(`${roomBack}<div class="box"><div style="direction:ltr;position:relative;height:60px;font-size:2rem;border-bottom:4px solid #a0712f"><span style="position:absolute;left:0">${PL[0][0]}</span><span style="position:absolute;right:0">${PL[1][0]}</span><span style="position:absolute;left:calc(${50+V2.rope*10}% - 16px);transition:left .5s">🪢</span></div><h2 style="text-align:center">${q[1]}</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[0,1].map(p=>`<div style="border:3px solid ${PL[p][1]};border-radius:16px;padding:8px;display:grid;gap:8px"><b>${who(p)} — ${fa(V2.s[p])}</b>${V2.o.map((o,i)=>`<button class="d${p}" onpointerdown="pull(${p},${i})" onclick="pull(${p},${i})">${o}</button>`).join('')}</div>`).join('')}</div><p id="tf" aria-live="polite">کلیدها: بازیکن اول ۱ تا ۴ ، بازیکن دوم ۷ ، ۸ ، ۹ ، ۰</p></div>`)}
+function pull(p,i){if(V2.done||V2.out[p])return;const q=V2.q[V2.i],ok=V2.o[i]===q[2],f=$('tf');
+if(ok){V2.s[p]++;V2.rope+=p?1:-1;f.textContent=`✅ ${who(p)} طناب را کشید. ${q[6]}`}else{V2.out[p]=true;document.querySelectorAll('.d'+p).forEach(b=>b.disabled=true);f.textContent=`❌ ${who(p)} این پرسش را از دست داد.`;if(!V2.out.every(Boolean)){beep(false);return}f.textContent=`پاسخ درست: ${q[2]} — ${q[6]}`}
+beep(ok);V2.done=true;const me=V2;f.insertAdjacentHTML('beforeend',' <button class="go" id="nx">ادامه</button>');$('nx').onclick=()=>{if(me===V2){V2.i++;tugQ()}}}
+// مسابقه‌ی ستاره‌ها
+const star=()=>({x:40+Math.random()*640,y:40+Math.random()*320});
+function race(){V2.p=[{x:100,y:200},{x:620,y:200}];V2.st=[star(),star(),star()];V2.keys={};V2.left=45*33;V2.cloud={x:360,y:200,a:3,b:2};
+const pad=p=>`<div style="display:grid;grid-template-columns:repeat(3,48px);gap:4px;border:3px solid ${PL[p][1]};border-radius:14px;padding:6px">${['',['u','⬆️'],'',['l','⬅️'],['d','⬇️'],['r','➡️']].map(k=>k?`<button data-k="${p}${k[0]}" style="padding:10px 0;touch-action:none;user-select:none">${k[1]}</button>`:'<span></span>').join('')}</div>`;
+show(`${roomBack}<div class="box" style="padding:8px"><canvas id="rc" width="720" height="400" style="width:100%;border-radius:14px"></canvas><div class="row" style="direction:ltr;justify-content:space-between">${pad(0)}${pad(1)}</div><p>بازیکن اول: W A S D — بازیکن دوم: کلیدهای جهت. از ابر دوری کنید!</p></div>`);
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>V2.keys[k]=true;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>V2.keys[k]=false;b.oncontextmenu=e=>e.preventDefault()});timer=setInterval(step2,30)}
+function step2(){const c=$('rc').getContext('2d'),k=V2.keys,o=V2.cloud,lim=(v,m)=>Math.max(20,Math.min(m,v));o.x+=o.a;o.y+=o.b;if(o.x<40||o.x>680)o.a*=-1;if(o.y<40||o.y>360)o.b*=-1;
+c.fillStyle='#141d55';c.fillRect(0,0,720,400);c.textAlign='center';c.textBaseline='middle';
+V2.p.forEach((p,i)=>{p.x=lim(p.x+(k[i+'r']?6:0)-(k[i+'l']?6:0),700);p.y=lim(p.y+(k[i+'d']?6:0)-(k[i+'u']?6:0),380);
+V2.st.forEach((s,j)=>{if(Math.hypot(s.x-p.x,s.y-p.y)<34){V2.s[i]++;V2.st[j]=star();beep(true)}});if(Math.hypot(o.x-p.x,o.y-p.y)<42){p.x=i?620:100;p.y=200;V2.s[i]=Math.max(0,V2.s[i]-1);beep(false)}
+c.fillStyle=PL[i][1];c.beginPath();c.arc(p.x,p.y,24,0,7);c.fill();c.font='30px sans-serif';c.fillText(PL[i][0],p.x,p.y)});
+c.font='30px sans-serif';V2.st.forEach(s=>c.fillText('⭐',s.x,s.y));c.font='54px sans-serif';c.fillText('☁️',o.x,o.y);c.fillStyle='#fff';c.font='bold 20px Tahoma';c.fillText(`${PL[0][0]} ${fa(V2.s[0])}     ⏱ ${fa(Math.ceil(V2.left/33))}     ${PL[1][0]} ${fa(V2.s[1])}`,360,22);if(--V2.left<=0)champion()}
+// نبرد حافظه
+function memo(){V2.c=mix(['⚖️','🤝','📚','🌱','🛡️','💡','🌷','🌅'].flatMap(e=>[e,e]));V2.up=[];V2.t=0;V2.found=0;
+show(`${roomBack}<div class="box"><h2 id="mt"></h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:auto">${V2.c.map((_,i)=>`<button style="font-size:2rem;aspect-ratio:1;padding:0" onclick="peek(this,${i})">❔</button>`).join('')}</div></div>`);turnText()}
+const turnText=()=>$('mt').textContent=`نوبت ${who(V2.t)} — ${fa(V2.s[0])} : ${fa(V2.s[1])}`;
+function peek(b,i){const u=V2.up;if(u.length>1||b.textContent!='❔')return;b.textContent=V2.c[i];u.push([b,i]);if(u.length<2)return;const me=V2;
+if(V2.c[u[0][1]]==V2.c[i]){u.forEach(x=>x[0].style.outline=`4px solid ${PL[V2.t][1]}`);V2.s[V2.t]++;V2.up=[];beep(true);turnText();if(++V2.found==8)setTimeout(()=>{if(me===V2&&$('mt'))champion()},900)}
+else setTimeout(()=>{if(me!==V2||V2.up!==u)return;u.forEach(x=>x[0].textContent='❔');V2.up=[];V2.t^=1;if($('mt'))turnText()},900)}
+addEventListener('keydown',e=>{if(!V2||e.target.matches('input'))return;if($('tf')){const a=['Digit1','Digit2','Digit3','Digit4','Digit7','Digit8','Digit9','Digit0'].indexOf(e.code);if(a>=0&&!e.repeat)pull(a>>2,a%4)}else raceKey(e,true)});
+addEventListener('keyup',e=>raceKey(e,false));
+function raceKey(e,v){const k={KeyW:'0u',KeyS:'0d',KeyA:'0l',KeyD:'0r',ArrowUp:'1u',ArrowDown:'1d',ArrowLeft:'1l',ArrowRight:'1r'}[e.code];if(k&&V2&&$('rc')){e.preventDefault();V2.keys[k]=v}}
+// ===== مرحله‌ی دوم: نقشه‌ی جهان، ستاره‌ها و مراحل =====
+document.head.insertAdjacentHTML('beforeend',`<style>body{background:radial-gradient(1px 1px at 20% 30%,#fff9,transparent) 0 0/170px 170px,radial-gradient(2px 2px at 70% 60%,#ffd66b88,transparent) 0 0/240px 240px,linear-gradient(#0a1038,#1d2466 55%,#3b2a70) fixed;color:#f4f6ff;min-height:100vh}
+:root{--card:#1c2760;--ink:#f4f6ff;--sky:#0a1038;color-scheme:dark}.box{border:1px solid #ffffff26;box-shadow:0 12px 40px #0007;animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+button:not(:disabled):hover{filter:brightness(1.15)}.zone{border-radius:28px;margin-top:18px;overflow:hidden;background:#131c4dee;border:2px solid #ffffff22}.zone svg{display:block;width:100%;height:84px}.zone h2{padding:0 16px;color:#ffd66b}.zone .grid{padding:0 14px 16px;margin:0}
+.conf{position:fixed;top:-12px;width:9px;height:14px;z-index:9;pointer-events:none;animation:fall 2.2s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.conf,.box{animation:none}}</style>`);
+const stars=()=>{try{return JSON.parse(localStorage.getItem('stars'))||{}}catch(e){return {}}},shine=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function award(id,n){const s=stars();s[id]=Math.max(n,s[id]||0);save('stars',JSON.stringify(s));[523,659,784,1047].forEach((f,i)=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.07;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.14);o.stop(ac.currentTime+i*.14+.2)}catch(e){}});
+for(let i=0;i<45;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 65%);animation-delay:${Math.random()*.7}s`;document.body.append(d);setTimeout(()=>d.remove(),3200)}
+return `<div style="font-size:3rem;text-align:center;color:#ffd34d" aria-label="${fa(n)} ستاره">${shine(n)}</div>`}
+const rate=(v,a,b)=>v>=a?3:v>=b?2:1;
+const scenery=(a,b,shape)=>`<svg viewBox="0 0 400 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="400" height="84" fill="${a}"/><circle cx="330" cy="30" r="18" fill="#ffe28a"/><path d="M0 84V55Q70 20 150 55T300 50T400 45V84Z" fill="${b}"/>${shape}<path d="M0 84V72Q110 52 220 74T400 66V84Z" fill="#131c4d"/></svg>`;
+function home(){const s=stars(),best=p=>Math.max(0,...Object.keys(s).filter(k=>k.startsWith(p)).map(k=>s[k]));
+const b=(f,t,d,id)=>`<button class="tile" onclick="${f}">${t}<small>${d}</small>${id?`<small style="color:#ffd34d">${shine(best(id))}</small>`:''}</button>`;
+const zone=(t,art,items)=>`<section class="zone">${art}<h2>${t}</h2><div class="grid">${items}</div></section>`;
+show(`<section class="hero"><h1>به سرزمین امید و آگاهی خوش آمدید</h1><p>با امید حرکت کن، با دانایی انتخاب کن، آینده را بساز.</p><p>مدارس سما سروستان — ستاره‌های تو: ${fa(Object.values(s).reduce((a,c)=>a+c,0))}</p><div class="sun"></div></section>
+${zone('سرزمین انتظار و امید',scenery('#4b3aa8','#2f9e8f','<path d="M60 70v-22h16v22M84 70V38h14v32M106 70V52h20v18" fill="#ffe9b0"/>'),b('lands()','مأموریت‌های مهدوی','شش سرزمین ماجراجویی','q')+b('cityIntro()','شهر امید','تصمیم‌های سازنده','city'))}
+${zone('کوهستان دانایی',scenery('#155e75','#3b4a8a','<path d="M200 70V22l14-12 14 12v48Z" fill="#cbb8ff"/>'),b('towerIntro()','برج دانایی','شش طبقه','tower')+b('codeIntro()','مأموریت رمزگشایی','پنج قفل','code')+b('saveIntro()','نجات دانش','سه هزارتو','save')+b('puzzles()','شهر پازل‌ها','تصویر و کلمه'))}
+${zone('دژ مقاومت دیجیتال',scenery('#0b1746','#5b2a80','<path d="M70 70V40h12v8h12v-8h12v8h12v-8h12v30Z" fill="#7dd3fc"/>'),b('intro()','شکار حقیقت','راستی‌آزمایی','truth')+b('lab()','آزمایشگاه سواد رسانه‌ای','هشت آزمایش','lab')+b('runIntro()','مسیر طلایی','سه مرحله','run'))}
+${zone('دهکده‌ی آفرینش و همکاری',scenery('#b4533c','#2f7d5b','<path d="M80 70V50l20-16 20 16v20Z" fill="#ffd9a0"/>'),b('room()','اتاق بازی دونفره','روی یک دستگاه')+b('contest()','مسابقات و رقابت‌ها','فردی و گروهی')+b('workshop()','کارگاه تولید محتوا','نقاشی و پوستر')+b('studio()','روزنامه‌دیواری','طراحی و خروجی')+b('gallery()','نمایشگاه آثار','کارهای دانش‌آموزان')+b('teacher()','پنل معلم','مسابقه و امتیازها'))}`)}
+// داستان و نقشه‌ی هر سرزمین
+const STORY=['چراغ‌های راه انتظار خاموش شده‌اند. با عمل نیک و آگاهی روشنشان کن.','مه ناامیدی دره را گرفته است. امید را با تلاش برگردان.','پل‌های شهر شکسته‌اند. با انصاف از آن‌ها بگذر.','کتاب‌های دانایی پراکنده شده‌اند. پیش از باور، بررسی کن.','ابرهای شایعه به دژ حمله کرده‌اند. از حقیقت پاسداری کن.','آخرین مسیر: با مسئولیت و همکاری به سوی آینده‌ی روشن برو.'];
+const WORLD=[[[560,660],[1400,1510],[1850,1950],[2620,2730]],[[500,610],[900,1000],[1700,1820],[2900,3010]],[[420,520],[760,860],[1500,1620],[2450,2560],[2950,3050]],[[650,770],[1300,1400],[1900,2010],[2750,2860]],[[480,590],[950,1060],[1600,1720],[2400,2520],[3080,3180]],[[520,640],[850,960],[1450,1570],[1950,2070],[2600,2720]]];
+const quest0=quest;quest=i=>{PITS.splice(0,PITS.length,...WORLD[i]);quest0(i);app.querySelector('h2').insertAdjacentHTML('afterend',`<p style="font-size:1.15rem;color:#ffd66b">${STORY[i]}</p>`)};
+const finish0=finishQ;finishQ=(ok,msg)=>{const n=Math.max(1,Q2.hp);finish0(ok,msg);if(ok)$('qm').insertAdjacentHTML('afterbegin',award('q'+E.l,n))};
+function deco(c,cam){const k=E.l;c.fillStyle='#0004';for(let i=0;i<18;i++){const x=i*230-(cam*.7)%230,h=60+(i+Math.floor(cam*.7/230))%3*30;
+if(k==1||k==3){c.fillRect(x-4,340-h,8,h);c.beginPath();c.arc(x,340-h,26,0,7);c.fill()}else if(k==4){c.fillRect(x,340-h,54,h);for(let j=0;j<3;j++)c.fillRect(x+j*20,328-h,12,12)}else{c.fillRect(x,340-h,44,h);c.beginPath();c.arc(x+22,340-h,22,Math.PI,0);c.fill()}}}
+function hero(c,p){const x=p.x,y=p.y,f=p.face,run=p.ground&&(p.keys.l||p.keys.r),s=run?Math.sin(p.t/2)*10:5,o=(col,pts)=>poly(c,col,pts);
+o('#ffc542',[[x,y-44],[x-f*(34+Math.sin(p.t/3)*6),y-36],[x-f*26,y-22],[x,y-32]]);c.lineCap='round';c.lineWidth=8;c.strokeStyle='#14204a';c.beginPath();c.moveTo(x,y-20);c.lineTo(x-s,y-3);c.moveTo(x,y-20);c.lineTo(x+s,y-3);c.stroke();
+o('#0f9f9a',[[x-12,y-45],[x+12,y-45],[x+15,y-16],[x-15,y-16]]);c.fillStyle='#f2c29b';c.beginPath();c.arc(x,y-58,14,0,7);c.fill();c.fillStyle='#3a2415';c.beginPath();c.arc(x-f*2,y-63,14,Math.PI,0);c.fill();c.fillStyle='#14204a';c.fillRect(x+f*5,y-59,4,5)}
+// مراحل مسیر طلایی و هزارتو
+const RUN=[['آغاز راه',6,360],['شتاب دانایی',8,290],['قله‌ی طلایی',10,230]];let runLv=0;
+function runIntro(){start3('مسیر طلایی','پیک امید باید پیام درست را برساند. خط پاسخ صحیح را انتخاب کن. ستاره‌ها به تعداد جان‌های باقی‌مانده‌اند.','runStart()');app.querySelector('.go').outerHTML=`<div class="row">${RUN.map((r,i)=>`<button class="go" onclick="runLv=${i};runStart()">${fa(i+1)}. ${r[0]} <span>${shine(stars()['run'+i]||0)}</span></button>`).join('')}</div>`}
+const MAZES=[MZ.slice(),['S.....*','.####.#','...#...','##.#.#.','*..#.#.','.###.#.','...*.#L'],['S.#...*','..#.#..','#...#.#','..#.#..','.##...#','.#*.#..','*..##.L']];let mzLv=0;
+function saveIntro(){start3('نجات دانش','سه کلید دانش را پیدا کن تا درِ کتابخانه باز شود.','saveStart()');app.querySelector('.go').outerHTML=`<div class="row">${MAZES.map((m,i)=>`<button class="go" onclick="mzLv=${i};MZ.splice(0,7,...MAZES[${i}]);saveStart()">هزارتوی ${fa(i+1)} <span>${shine(stars()['save'+i]||0)}</span></button>`).join('')}</div>`}
+// ===== مرحله‌های شهر، برج، رمز و حقیقت =====
+const picker=(id,names,go)=>app.querySelector('.go').outerHTML=`<div class="row">${names.map((n,i)=>`<button class="go" onclick="${go}(${i})">${fa(i+1)}. ${n} <span>${shine(stars()[id+i]||0)}</span></button>`).join('')}</div>`;
+const mk5=(base,list)=>base.map((m,i)=>[m[0],m[1],m[2],m[3],m[4],list[i][0],list[i].slice(1,4),list[i][4]]);
+const CITY=[M.slice()];CITY.push(mk5(M,[
+['در گروه درسی، کسی هم‌کلاسی‌اش را مسخره می‌کند.','همراهی نمی‌کنم و به معلم خبر می‌دهم','می‌خندم','برای دیگران می‌فرستم','سکوتِ همراه با خنده هم آزار می‌دهد.'],
+['خبری بی‌منبع درباره‌ی آلودگی آب بوستان پخش شده است.','از مرجع رسمی می‌پرسم','همه را می‌ترسانم','بدون بررسی می‌فرستم','اول بررسی، بعد بازنشر.'],
+['مطلبی را از اینترنت برای روزنامه‌دیواری برداشته‌ای.','نام منبع را می‌نویسم','به نام خودم می‌زنم','منبع ساختگی می‌نویسم','امانت‌داری بخشی از تولید محتواست.'],
+['همسایه پیامی با وعده‌ی جایزه و درخواست رمز گرفته است.','می‌گویم رمز ندهد و با بزرگ‌تر بررسی کند','می‌گویم زود رمز بفرستد','پیام را پخش می‌کنم','رمز محرمانه است.'],
+['می‌خواهید از جشن محله فیلم منتشر کنید.','از افراد اجازه می‌گیریم','مخفیانه منتشر می‌کنیم','صحنه‌ی خنده‌دار کسی را پخش می‌کنیم','حریم خصوصی محترم است.']]));
+CITY.push(mk5(M,[
+['کتاب‌خوانی در مدرسه کم شده است.','با دوستان حلقه‌ی کتاب می‌سازیم','می‌گوییم فایده ندارد','دیگران را سرزنش می‌کنیم','امید با قدم عملی زنده می‌شود.'],
+['نهال‌های بوستان خشک می‌شوند.','برنامه‌ی آبیاری نوبتی می‌چینیم','منتظر می‌مانیم کسی بیاید','از کنارشان می‌گذریم','انتظار سازنده با عمل همراه است.'],
+['گروه پروژه‌ی علمی شکست خورده است.','علت را بررسی و دوباره تلاش می‌کنیم','رها می‌کنیم','یک نفر را مقصر می‌دانیم','شکست فرصت یادگیری است.'],
+['خانواده‌ای نیازمند کمک است.','با بزرگ‌ترها و با حفظ آبرو کمک می‌کنیم','از آن‌ها عکس منتشر می‌کنیم','بی‌تفاوت می‌مانیم','کمک باید کرامت را حفظ کند.'],
+['برای آینده‌ی محله ایده می‌خواهند.','نظر همه را می‌شنویم و منصفانه انتخاب می‌کنیم','فقط نظر دوستانم','شرکت نمی‌کنم','آینده را با هم می‌سازیم.']]));
+const cityIntro0=cityIntro;let cLv=0;cityIntro=()=>{cityIntro0();picker('city',['محله‌ی مهربان','محله‌ی دیجیتال','شهر آینده'],'cityGo')};
+function cityGo(i){cLv=i;M.splice(0,5,...CITY[i]);cityStart()}
+const CODE=[K.slice(),[['قفل الگو','۵ ، ۱۰ ، ۱۵ ، ۲۰ ، ؟','۲۵',['۲۲','۲۵','۳۰'],'پنج تا پنج تا اضافه می‌شود.'],['رمز وارونه','از آخر بخوان: «د ی م ا»','امید',['امید','امین','مادر'],'امید از آخر خوانده شد.'],['رمز الفبا','۱۳ ، ۱ ، ۲ (ا=۱)','زاب',['زاب','راز','ناب'],'ز=۱۳، ا=۱، ب=۲.'],['ترتیب مسئولانه','کدام درست است؟','اجازه ← عکس ← انتشار',['عکس ← انتشار ← اجازه','اجازه ← عکس ← انتشار','انتشار ← اجازه ← عکس'],'اجازه پیش از همه.']],
+[['قفل مربع‌ها','۱ ، ۴ ، ۹ ، ۱۶ ، ؟','۲۵',['۲۰','۲۴','۲۵'],'مربع عددهای ۱ تا ۵.'],['نشانه‌ها','🌙×۳=۱۲ پس 🌙+🌙 ؟','۸',['۶','۸','۹'],'هر 🌙 برابر ۴ است.'],['رمز وارونه','از آخر بخوان: «ی ر ا ک م ه»','همکاری',['همکاری','همراهی','همدلی'],'همکاری از آخر خوانده شد.'],['قفل دوگانه','۲ ، ۳ ، ۵ ، ۹ ، ۱۷ ، ؟','۳۳',['۳۳','۲۵','۳۴'],'فاصله‌ها دو برابر می‌شوند.']]];
+const codeIntro0=codeIntro;let kLv=0;codeIntro=()=>{codeIntro0();picker('code',['قفل‌های نخست','گنجینه‌ی رمز','دژ رمز'],'codeGo')};
+function codeGo(i){kLv=i;K.splice(0,K.length,...CODE[i]);D={i:0,s:0};lock()}
+const TRUTH=[Q.slice(),[['ویدئویی کوتاه فقط چند ثانیه از یک سخنرانی را نشان می‌دهد و نتیجه‌ای تند می‌گیرد.',false,'برش ناقص می‌تواند معنا را عوض کند.'],['اطلاعیه‌ای تاریخ، نام مرجع و راه پیگیری دارد و در تارنمای رسمی آمده است.',true,'قابل پیگیری است.'],['عکسی از سالی دیگر، خبر امروز معرفی شده است.',false,'تاریخ و زمینه‌ی عکس را بررسی کن.'],['نویسنده اشتباهش را آشکارا اصلاح کرده است.',true,'اصلاح شفاف نشانه‌ی مسئولیت است.'],['نشانی سایتی فقط یک حرف با سایت رسمی فرق دارد.',false,'ممکن است جعلی باشد.'],['برای یک ادعای علمی دو منبع تخصصی مستقل می‌بینی.',true,'مقایسه‌ی مستقل کمک می‌کند.']],
+[['«می‌گویند…» بدون اینکه معلوم باشد چه کسی گفته.',false,'گوینده معلوم نیست.'],['پیش از نقل حدیث، منبع معتبرش را می‌پرسی.',true,'در سخن دینی دقت لازم است.'],['تصویری ساخته‌ی هوش مصنوعی، عکس واقعی معرفی شده است.',false,'تصویر ساختگی سند نیست.'],['کانالی آگهی تبلیغاتی را روشن برچسب می‌زند.',true,'شفافیت درباره‌ی تبلیغ درست است.'],['آماری بدون نام پژوهش و تاریخ.',false,'آمار بی‌منبع قابل اعتماد نیست.'],['از معلم یا کتابدار برای یافتن منبع کمک می‌گیری.',true,'کمک گرفتن نشانه‌ی دانایی است.']]];
+const intro0=intro;let tLv=0;intro=()=>{intro0();app.querySelector('.box').insertAdjacentHTML('beforeend',`<p>پرونده را انتخاب کن، سپس تعداد بازیکنان را:</p><div class="row">${['پیام‌های روزمره','رسانه و تصویر','کارآگاه حقیقت'].map((n,i)=>`<button class="${i==tLv?'on':''}" onclick="tLv=${i};Q.splice(0,Q.length,...TRUTH[${i}]);intro()">${n}</button>`).join('')}</div>`)};
+const TW=[['با امید حرکت کن و با دانایی راه درست را انتخاب کن','۱ – ۲۸ – ۳۲ – ۱۰','امید',5],['پیش از بازنشر هر خبر منبع آن را با دقت بررسی کن','۱۰ – ۱ – ۲۹ – ۱','دانا',7],['منتظر مسئولیت‌پذیر با اصلاح خود و کمک به دیگران برای آینده‌ای بهتر تلاش می‌کند','۲۱ – ۱۰ – ۱ – ۲۷ – ۴','عدالت',11]];let wLv=0;
+const towerIntro0=towerIntro;towerIntro=()=>{towerIntro0();picker('tower',['برج سپیده','برج خورشید','برج ستارگان'],'towerGo')};
+function towerGo(i){wLv=i;R={f:0,s:0};floorUp()}
+// نصب‌پذیری روی میزبان https
+if(!window.claude&&location.protocol=='https:'&&'serviceWorker'in navigator){document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');navigator.serviceWorker.register('sw.js').catch(()=>{})}
+// ===== موتور سه‌بعدی (در نبود WebGL، نمای دوبعدی قبلی می‌ماند) =====
+let GL=null;try{if(window.THREE){GL=new THREE.WebGLRenderer({antialias:true});GL.shadowMap.enabled=true}}catch(e){GL=null}
+if(GL){
+const T3=THREE,mats={},mat=(c,e)=>mats[c+'|'+(e||0)]||(mats[c+'|'+(e||0)]=new T3.MeshStandardMaterial({color:c,roughness:.7,emissive:e||0}));
+const mesh=(geo,c,x,y,z,parent,e)=>{const m=new T3.Mesh(geo,mat(c,e));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m};
+const box=(w,h,d,...a)=>mesh(new T3.BoxGeometry(w,h,d),...a),ball=(r,...a)=>mesh(new T3.SphereGeometry(r,20,14),...a),cyl=(a1,b,h,n,...a)=>mesh(new T3.CylinderGeometry(a1,b,h,n),...a);
+const label=(text,parent,x,y,z,size=2.4)=>{const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#0a1038dd';g.fillRect(0,0,256,96);g.fillStyle='#ffd66b';g.font='bold 40px Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,50,240);const s=new T3.Sprite(new T3.SpriteMaterial({map:new T3.CanvasTexture(c)}));s.scale.set(size,size*.375,1);s.position.set(x,y,z);parent.add(s);return s};
+function world(id,sky,low){let el=document.getElementById(id);if(el.g)return el.g;const tall=innerWidth<innerHeight&&innerWidth<700,w=720,h=tall?720:400;
+const cv3=GL.domElement;GL.setSize(w,h,false);cv3.id=id;cv3.onpointerdown=el.onpointerdown;cv3.style.cssText='width:100%;border-radius:14px;touch-action:none;display:block';el.replaceWith(cv3);
+const sc=new T3.Scene();sc.background=new T3.Color(sky);sc.fog=new T3.Fog(low,25,70);sc.add(new T3.HemisphereLight(0xffffff,0x334466,.85));const sun=new T3.DirectionalLight(0xffe2b0,.8);sun.position.set(8,14,9);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18});sun.shadow.camera.updateProjectionMatrix();sc.add(sun,sun.target);
+return cv3.g={sc,sun,cam:new T3.PerspectiveCamera(tall?58:45,w/h,.1,200),el:cv3}}
+function person(parent){const g=new T3.Group();parent.add(g);g.legs=[-.18,.18].map(x=>{const p=new T3.Group();p.position.set(x,.55,0);g.add(p);box(.22,.55,.25,'#14204a',0,-.27,0,p);return p});
+cyl(.28,.38,.75,14,'#0f9f9a',0,.92,0,g);ball(.3,'#f2c29b',0,1.56,0,g);const hair=ball(.32,'#3a2415',0,1.66,-.05,g);hair.scale.y=.7;[-.1,.1].forEach(x=>ball(.04,'#14204a',x,1.57,.28,g));g.cape=box(.6,.75,.08,'#ffc542',0,.95,-.36,g);return g}
+const walk=(g,on,t)=>{g.legs.forEach((l,i)=>l.rotation.x=on?Math.sin(t/2+i*Math.PI)*.8:0);g.cape.rotation.x=on?.45:.1};
+const tree=(sc,x,z,k)=>{if(k==4){cyl(.7,.9,3,8,'#4a5080',x,1.5,z,sc);cyl(0,1,1.2,8,'#7a5bd0',x,3.6,z,sc)}else if(k==0||k==5){box(2,2.2,1.6,'#d9b98a',x,1.1,z,sc);const d=ball(.85,'#2f9e8f',x,2.2,z,sc);d.scale.y=.8}else{cyl(.2,.3,1.4,8,'#7a4b25',x,.7,z,sc);[[0,1.3,2],[1,1,2.8]].forEach(([_,r,y])=>cyl(0,r,1.6,10,k==2?'#c9698a':'#2f8f55',x,y,z,sc))}};
+// مأموریت‌ها
+const U3=v=>v/40,H3=y=>(340-y)/40;
+drawQ=()=>{if(!$('qc'))return;const p=Q2,k=E.l,W3=world('qc',SKY[k][0],SKY[k][1]),sc=W3.sc;
+if(!W3.made){W3.made=true;let from=-600;for(const[a,b]of[...PITS,[LEN+600,0]]){const w=U3(a-from);box(w,2,4,'#7a5232',U3(from)+w/2,-1.15,0,sc);box(w,.3,4.1,'#43b05c',U3(from)+w/2,-.15,0,sc);from=b}
+for(const[x,y]of PLAT)box(2.5,.4,2,'#43b05c',U3(x+50),H3(y)-.2,0,sc);
+for(let i=0;i<22;i++){tree(sc,i*4.3,-5-(i%3)*2,k);if(i%2)ball(.35,'#ffd34d',i*4.3+2,.2,-2.6,sc,'#553a00')}
+for(let i=0;i<9;i++){const m=cyl(0,9,10+i%3*3,4,'#2b2f66',i*13,2,-26,sc);m.castShadow=false}
+W3.stars=p.stars.map(s=>mesh(new T3.OctahedronGeometry(.36),'#ffd34d',U3(s.x),H3(s.y),0,sc,'#8a6200'));
+W3.foes=p.foes.map(f=>{const g=new T3.Group();sc.add(g);[[-.45,.55,.42],[0,.75,.58],[.48,.55,.42]].forEach(([x,y,r])=>ball(r,'#41415e',x,y,0,g));[-.2,.2].forEach(x=>ball(.09,'#ff5a5a',x,.75,.56,g,'#aa0000'));return g});
+W3.doors=p.gates.map(q=>{const x=U3(q.x+5);[-1.6,1.6].forEach(z=>box(.5,3.6,.5,'#e9ddc4',x,1.8,z,sc));box(.7,.6,3.8,'#ffc542',x,3.8,0,sc);label('دروازه‌ی دانایی',sc,x,4.7,0);return box(.2,3.4,2.7,'#6b4bd6',x,1.7,0,sc,'#1c0f55')});
+cyl(.08,.08,3.5,8,'#eeeeee',U3(LEN-60),1.75,0,sc);box(1.4,.9,.1,'#d6455d',U3(LEN-60)+.7,3,0,sc);W3.hero=person(sc);
+W3.hud=document.createElement('p');W3.hud.style.cssText='margin:4px;font-weight:700';W3.el.before(W3.hud)}
+p.stars.forEach((s,i)=>{const m=W3.stars[i];m.visible=s.on;m.rotation.y=p.t/10+i});p.foes.forEach((f,i)=>{const g=W3.foes[i];g.visible=f.on;g.position.set(U3(f.x),Math.sin(p.t/7+i)*.12,0)});p.gates.forEach((q,i)=>W3.doors[i].visible=!q.open);
+const h=W3.hero,hx=U3(p.x),hy=H3(p.y);h.position.set(hx,hy,0);h.rotation.y=p.face*Math.PI/2.6;h.visible=p.hurt%8<4;walk(h,p.ground&&(p.keys.l||p.keys.r),p.t);
+W3.hud.textContent=`${'❤️'.repeat(Math.max(0,p.hp))}  ⭐ ${fa(p.score)}`;W3.cam.position.set(hx+1,4.6,12);W3.cam.lookAt(hx+2.5,1.6,0);W3.sun.position.set(hx+6,14,9);W3.sun.target.position.set(hx,0,0);GL.render(sc,W3.cam)};
+// مسیر طلایی
+run=()=>{if(!$('ac'))return;A.y+=1/RUN[runLv][2];A.x3=(A.x3??1)+(A.lane-(A.x3??1))*.2;A.t=(A.t||0)+1;const W3=world('ac','#1b1f5e','#f2a65a'),sc=W3.sc;
+if(!W3.made){W3.made=true;box(10,.4,90,'#c8922a',0,-.25,-35,sc);box(60,.2,90,'#2f7d5b',0,-.5,-35,sc);W3.dash=[];for(let i=0;i<26;i++)[-1.6,1.6].forEach(x=>W3.dash.push(box(.15,.05,1.6,'#fff3c4',x,0,-i*3,sc)));
+W3.side=[];for(let i=0;i<24;i++){const g=new T3.Group();tree(g,0,0,[1,0,2][i%3]);g.position.set(i%2?7.5:-7.5,0,-i*3);sc.add(g);W3.side.push(g)}
+W3.gates=[-3.2,0,3.2].map((x,i)=>{const g=new T3.Group();sc.add(g);g.position.x=x;[-1.3,1.3].forEach(d=>box(.3,2.8,.3,'#ffd34d',d,1.4,0,g));box(2.9,.8,.3,'#6b4bd6',0,3,0,g);label('گزینه '+fa(i+1),g,0,3,.4,2.2);return g});W3.hero=person(sc);W3.hero.rotation.y=Math.PI;W3.cam.position.set(0,5.5,9);W3.cam.lookAt(0,1,-7)}
+[...W3.dash,...W3.side].forEach(m=>{m.position.z+=.35;if(m.position.z>9)m.position.z-=72});W3.gates.forEach(g=>g.position.z=-42+A.y*42);
+W3.hero.position.set((A.x3-1)*3.2,Math.abs(Math.sin(A.t/3))*.15,0);walk(W3.hero,true,A.t);GL.render(sc,W3.cam);
+if(A.y>=1){clearInterval(timer);const q=A.q[A.i],ok=A.o[A.lane]===q[2];if(ok)A.s+=20;else A.hp--;beep(ok);$('am').textContent=(ok?'✅ ':'❌ پاسخ: '+q[2]+' — ')+q[6];A.i++;const me=A;timer=setTimeout(()=>{if(A===me&&$('ac'))gate()},3200)}};
+// شهر امید
+const C3=(x,y)=>[(x-3.5)*2.2,(y-3.5)*2.2];
+cityDraw=()=>{if(!$('hc'))return;const n=H.done.length,W3=world('hc','#141d55','#5a4a9c'),sc=W3.sc;
+if(!W3.made){W3.made=true;H.t=0;for(let x=0;x<8;x++)for(let y=0;y<8;y++){const[a,b]=C3(x,y);box(2.15,.4,2.15,(x==3||y==4)?'#9a9cab':(x+y)%2?'#5cae6b':'#68bb76',a,-.2,b,sc)}
+[[0,0],[3,0],[7,3],[0,4],[2,7],[7,7],[5,5]].forEach(([x,y])=>{const[a,b]=C3(x,y);tree(sc,a,b,1)});
+W3.b=M.map((m,i)=>{const[a,b]=C3(m[0],m[1]);const body=box(1.8,1.9,1.6,m[2],a,.95,b,sc);const roof=cyl(0,1.5,1,4,'#f4efe6',a,2.4,b,sc);roof.rotation.y=Math.PI/4;const win=[-.45,.45].map(d=>box(.4,.5,.06,'#222a4a',a+d,1.15,b+.82,sc));box(.45,.8,.06,'#5a3a1c',a,.4,b+.82,sc);body.k=roof.k=i;label(m[4],sc,a,3.6,b,2.6);return{body,roof,win}});
+W3.hero=person(sc);W3.cam.position.set(0,15,15);W3.cam.lookAt(0,0,.5);
+W3.el.onpointerdown=e=>{if(H.open!=null)return;const r=W3.el.getBoundingClientRect(),ray=new T3.Raycaster();ray.setFromCamera(new T3.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),W3.cam);
+const hit3=ray.intersectObjects(W3.b.flatMap(b=>[b.body,b.roof]))[0];if(hit3){const k=hit3.object.k;H.tx=M[k][0];H.ty=M[k][1]+.8;H.go=k}else{const q=ray.ray.intersectPlane(new T3.Plane(new T3.Vector3(0,1,0),0),new T3.Vector3());if(q){H.tx=clamp(q.x/2.2+3.5);H.ty=clamp(q.z/2.2+3.5);H.go=null}}}}
+sc.background.set(n>3?'#8fd0ff':n>1?'#6a5aa8':'#141d55');W3.b.forEach((b,i)=>b.win.forEach(w=>w.material=H.done.includes(i)?mat('#ffe45c','#b08a00'):mat('#222a4a')));
+const[hx,hz]=C3(H.x,H.y),h=W3.hero,moving=Math.hypot(H.tx-H.x,H.ty-H.y)>.1;H.t++;h.position.set(hx,0,hz);if(moving)h.rotation.y=Math.atan2(H.tx-H.x,H.ty-H.y);walk(h,moving,H.t);GL.render(sc,W3.cam)};
+const cityStart0=cityStart;cityStart=()=>{cityStart0();const c=$('hc');if(c&&c.g)cityDraw()};
+// ===== کوهستان دانایی سه‌بعدی =====
+const anim=(id,W3,fn)=>{let t=0;const go=()=>{const el=$(id);if(!el||el.g!==W3){W3.sc.traverse(o=>o.geometry&&o.geometry.dispose());return}t++;fn(t);GL.render(W3.sc,W3.cam);requestAnimationFrame(go)};go()};
+function peaks(sc){for(let i=0;i<14;i++){const a=i/14*Math.PI*2,h=8+i%4*3,x=Math.cos(a)*24,z=Math.sin(a)*24;cyl(0,7,h,5,'#3a4384',x,h/2-1,z,sc);cyl(0,2,h*.29,5,'#eef3ff',x,h-1-h*.14,z,sc)}
+for(let i=0;i<60;i++)ball(.08,'#ffffff',Math.sin(i*7.3)*22,8+i*13%14,Math.cos(i*3.7)*22,sc,'#ffffff');cyl(9,10,1,24,'#2f7d5b',0,-.5,0,sc)}
+function hall(id,sky){app.querySelector('.box h2').insertAdjacentHTML('beforebegin',`<canvas id="${id}"></canvas>`);const W3=world(id,sky,sky);GL.setSize(720,400,false);W3.cam.aspect=1.8;W3.cam.updateProjectionMatrix();peaks(W3.sc);return W3}
+// برج: هر طبقه‌ی گشوده روشن می‌شود
+function tower3(){const W3=hall('tw','#101a55'),sc=W3.sc,f=R.f,COL=['#0f9f9a','#6b4bd6','#e8734a','#3f74c9','#c9698a','#d09a20'];
+for(let i=0;i<6;i++){const y=i*1.7+.85,r=3-i*.25,done=i<f;cyl(r-.1,r,1.5,10,done?COL[i]:'#6a6f8f',0,y,0,sc);cyl(r+.25,r+.25,.2,10,'#e9ddc4',0,y+.85,0,sc);
+for(let j=0;j<8;j++){const a=j*Math.PI/4,w=box(.35,.6,.12,done?'#ffe45c':'#1b2147',Math.sin(a)*(r-.03),y,Math.cos(a)*(r-.03),sc,done?'#b08a00':0);w.rotation.y=a}}
+const gem=mesh(new T3.OctahedronGeometry(.8),'#ffd34d',0,11.8,0,sc,'#a87500'),hero=person(sc),step=Math.min(f,6),r=3.6-step*.25;
+anim('tw',W3,t=>{const a=Math.sin(t/90)*.5,look=2+step*1.5;gem.rotation.y=t/30;gem.position.y=11.8+Math.sin(t/20)*.25;hero.position.set(Math.sin(a+.5)*r,step*1.7+.1,Math.cos(a+.5)*r);hero.rotation.y=a+.5;walk(hero,false,t);W3.cam.position.set(Math.sin(a)*13,look+3,Math.cos(a)*13);W3.cam.lookAt(0,look,0)})}
+const frame0=frame;frame=(t,b)=>{frame0(t,b);tower3()};
+// رمزگشایی: دروازه‌ی گنج با قفل‌های نورانی
+function vault(){const W3=hall('vt','#1a1040'),sc=W3.sc,n=K.length;box(9,6.5,1,'#6b5a48',0,3,-.6,sc);box(5,5,.4,'#3f74c9',0,2.6,0,sc);
+const wheel=new T3.Group();wheel.position.set(0,2.6,.5);sc.add(wheel);for(let i=0;i<6;i++){const s=box(2.8,.2,.2,'#ffc542',0,0,0,wheel);s.rotation.z=i*Math.PI/6}ball(.45,'#d6455d',0,0,.1,wheel);
+const gems=[...Array(n)].map((_,i)=>{const on=i<D.i;return mesh(new T3.OctahedronGeometry(.42),on?'#5dffb0':'#555a75',(i-(n-1)/2)*1.6,5.7,.3,sc,on?'#12a060':0)});[-4,4].forEach(x=>{cyl(.4,.5,5,12,'#e9ddc4',x,2.5,.4,sc);ball(.45,'#ffb347',x,5.4,.4,sc,'#c86a00')});
+anim('vt',W3,t=>{wheel.rotation.z=D.i*1.2+t/200;gems.forEach((g,i)=>g.rotation.y=t/25+i);W3.cam.position.set(Math.sin(t/110)*3,4.5,12);W3.cam.lookAt(0,3,0)})}
+const lock0=lock;lock=()=>{lock0();if(K[D.i])vault()};
+// هزارتوی سه‌بعدی
+maze=()=>{$('nh').textContent=`کلیدها: ${fa(N.keys.length)} از ${fa(3)} — حرکت: ${fa(N.moves)} — امتیاز: ${fa(N.s)}`;if($('ng').g)return;
+const W3=world('ng','#141d55','#2a2f66'),sc=W3.sc,me=N,P3=(x,y)=>[(x-3)*2,(y-3)*2],keys=[];
+MZ.forEach((row,y)=>[...row].forEach((ch,x)=>{const[a,b]=P3(x,y);box(1.96,.3,1.96,(x+y)%2?'#3f8f6a':'#479a74',a,-.15,b,sc);
+if(ch=='#'){box(1.8,1.3,1.8,'#7b6fa8',a,.65,b,sc);box(1.9,.2,1.9,'#cbb8ff',a,1.4,b,sc)}
+if(ch=='*'){const k=mesh(new T3.OctahedronGeometry(.5),'#ffd34d',a,.9,b,sc,'#a87500');k.id3=x+','+y;keys.push(k)}
+if(ch=='L'){box(1.5,1.4,1.3,'#e9ddc4',a,.7,b,sc);const r=cyl(0,1.3,1,4,'#d6455d',a,1.9,b,sc);r.rotation.y=Math.PI/4;label('کتابخانه',sc,a,3,b,2.4)}}));
+const hero=person(sc);hero.position.set(...[P3(me.x,me.y)[0],0,P3(me.x,me.y)[1]]);W3.cam.position.set(0,17,12);W3.cam.lookAt(0,0,.6);
+anim('ng',W3,t=>{const[a,b]=P3(me.x,me.y),p=hero.position,dx=a-p.x,dz=b-p.z,m=Math.hypot(dx,dz)>.05;if(m){p.x+=dx*.2;p.z+=dz*.2;hero.rotation.y=Math.atan2(dx,dz)}walk(hero,m,t);keys.forEach(k=>{k.visible=!me.keys.includes(k.id3);k.rotation.y=t/20})})};
+}
+// ===== راهنمای هر بخش (هنگام باز بودن، زمان‌سنج‌ها متوقف می‌شوند) =====
+const HELP={
+home:['منوی اصلی','یکی از سرزمین‌ها را لمس کنید.|در هر صفحه دکمه‌ی «راهنما» توضیح همان بخش را نشان می‌دهد.'],
+intro:['شکار حقیقت','تک‌نفره یا دونفره را انتخاب کنید.|هر موقعیت را بخوانید و «درست» یا «مشکوک» را بزنید.|۲۰ ثانیه فرصت دارید؛ پاسخ سریع‌تر امتیاز بیشتری دارد.'],
+cityIntro:['شهر امید','«ورود به شهر» را بزنید.|ساختمان‌ها را لمس کنید یا با کلیدهای جهت راه بروید.|بهترین تصمیم را انتخاب کنید تا هر پنج چراغ روشن شود.'],
+towerIntro:['برج دانایی','شش طبقه را به‌ترتیب حل کنید.|هر خطا از امتیاز طبقه کم می‌کند.|در طبقه‌ی چراغ‌ها، لمس هر چراغ همسایه‌هایش را هم تغییر می‌دهد.'],
+codeIntro:['مأموریت رمزگشایی','صورت هر قفل را بخوانید و پاسخ درست را بزنید.|هر خطا ۵ امتیاز کم می‌کند.'],
+runIntro:['مسیر طلایی','پرسش بالای مسیر را بخوانید.|دکمه‌ی پاسخ را بزنید یا کلیدهای ۱ تا ۳ را فشار دهید.|پیش از رسیدن دروازه‌ها در خط درست باشید. سه جان دارید.'],
+saveIntro:['نجات دانش','با دکمه‌ها یا کلیدهای جهت حرکت کنید.|سه کلید را با پاسخ درست بگیرید و به کتابخانه بروید.'],
+contest:['مسابقات','نوع مسابقه، شرکت‌کنندگان، سطح و تعداد پرسش را انتخاب کنید.|گروه‌ها به‌نوبت پاسخ می‌دهند.|معلم می‌تواند زمان را متوقف کند، پاسخ را نشان دهد یا پرسش تازه بنویسد.'],
+puzzles:['شهر پازل‌ها','نوع پازل را انتخاب کنید.|در پازل زمانی پیش از پایان ۹۰ ثانیه همه را حل کنید.'],
+puzzle:['پازل تصویری','تعداد قطعه‌ها را انتخاب کنید.|دو قطعه را لمس کنید یا یکی را روی دیگری بکشید.|با «تصویر دلخواه» عکس خودتان را پازل کنید.'],
+think:['پازل فکری','در پازل کلمات، حرف‌ها را به‌ترتیب بزنید.|در بقیه، پاسخ درست را انتخاب کنید.'],
+studio:['ویرایشگر روزنامه‌دیواری','قالب را انتخاب کنید یا عنصر تازه بیفزایید.|عنصر را بکشید؛ دایره‌ی طلایی اندازه را تغییر می‌دهد.|با انتخاب عنصر، متن، رنگ، چرخش و جلوه را تغییر دهید.|نام پروژه را بنویسید و ذخیره کنید؛ سپس خروجی PNG یا PDF بگیرید.'],
+workshop:['کارگاه تولید محتوا','ابزار دلخواه را انتخاب کنید.|در پوستر و کارت، روی یکی از طرح‌ها بزنید تا ویرایش شود.'],
+paintRoom:['نقاشی دیجیتال','ابزار، رنگ و ضخامت را انتخاب کنید و روی صفحه بکشید.|برای شکل‌ها از یک گوشه تا گوشه‌ی دیگر بکشید.|در پایان اثر را به نمایشگاه بیفزایید یا خروجی بگیرید.'],
+info:['اینفوگرافیک','عنوان و منبع آمار را بنویسید.|هر خط به شکل «برچسب | عدد» باشد و سپس «ساخت» را بزنید.'],
+gallery:['نمایشگاه آثار','برای بزرگ‌دیدن، اثر را لمس کنید.|برای حذف، دکمه‌ی «حذف» را دو بار بزنید.'],
+lands:['مأموریت‌های مهدوی','سرزمین‌ها به‌ترتیب باز می‌شوند.|هر سرزمین یک مرحله‌ی بازی و یک فعالیت دارد.'],
+quest:['بازی سرزمین','با دکمه‌ها یا کلیدهای جهت بدوید و با «پرش» یا فاصله بپرید.|دکمه‌ی «پرش به جلو» هم می‌پرد و هم جلو می‌رود.|ستاره جمع کنید؛ از گودال و ابر شایعه دوری کنید یا روی ابر بپرید.|در دروازه‌ها به پرسش پاسخ دهید و به پرچم برسید.'],
+lab:['آزمایشگاه سواد رسانه‌ای','هر موقعیت را بخوانید و رفتار درست را انتخاب کنید.|در آزمایش آخر، درختی را پیدا کنید که سایه‌اش ناهماهنگ است.'],
+room:['اتاق بازی دونفره','نام دو بازیکن را بنویسید و بازی را انتخاب کنید.|دو نفر روی یک دستگاه بازی می‌کنند.'],
+tug:['طناب‌کشی دانش','هر بازیکن از ستون خودش پاسخ می‌دهد.|کلیدها: نفر اول ۱ تا ۴، نفر دوم ۷، ۸، ۹ و ۰.|پاسخ غلط یعنی از دست دادن همان پرسش.'],
+race:['مسابقه‌ی ستاره‌ها','نفر اول: W A S D یا دکمه‌های چپ. نفر دوم: جهت‌ها یا دکمه‌های راست.|ستاره جمع کنید؛ برخورد با ابر یک امتیاز کم می‌کند.'],
+memo:['نبرد حافظه','به‌نوبت دو کارت را باز کنید.|جفت درست امتیاز دارد و نوبت را نگه می‌دارد.'],
+teacher:['پنل معلم','نوع، گروه‌ها، سطح و زمان مسابقه را تنظیم کنید و «ادامه» را بزنید.|نتایج اخیر و آثار دانش‌آموزان را همین‌جا ببینید.']};
+let section='home';
+document.body.insertAdjacentHTML('beforeend','<button id="hb" style="position:fixed;bottom:0;left:12px;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 4px 14px #0006">❓ راهنما</button><dialog id="hd" style="max-width:min(92vw,460px);border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px"></dialog>');
+app.style.paddingBottom='80px';
+const hd=document.getElementById('hd');
+document.getElementById('hb').onclick=()=>{const[t,steps]=HELP[section];if(typeof V2!='undefined'&&V2)V2.keys={};if(typeof Q2!='undefined'&&Q2)Q2.keys={};
+hd.innerHTML=`<h2>راهنمای ${t}</h2><ol>${steps.split('|').map(x=>`<li>${x}</li>`).join('')}</ol><button class="go" onclick="hd.close()">متوجه شدم</button>`;hd.showModal()};
+const rawInterval=window.setInterval.bind(window);window.setInterval=(f,ms)=>rawInterval(()=>{if(!hd.open)f()},ms);
+Object.keys(HELP).forEach(n=>{const f=window[n];if(typeof f=='function')window[n]=(...a)=>{section=n;return f(...a)}});
+home();
+</script></body></html>
